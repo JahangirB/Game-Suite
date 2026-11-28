@@ -147,3 +147,7 @@ mixed pool, the chip count and the list match, and screenshots show the new play
 5. Word Hunt: biggest grid 16 or 20 cells long? (default 16×20)
 6. Word Hunt: new themed lists? (default yes)
 7. Solo in both games? (default yes)
+
+Answered later by the owner (both kept as they are): a player who leaves a 3–4 player Word Hunt
+can still win on points (as in Letter Grid), and in Sudoku a long press on one square still
+pencils in that square's possible digits (only "Fill all" was removed).
