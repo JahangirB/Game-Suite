@@ -132,6 +132,18 @@ never sends the text of an unfound word; the server and nearby accept and ignore
 theme option. *Done when* tests show no unfound word text in any view, the grid draws from the
 mixed pool, the chip count and the list match, and screenshots show the new play screen.
 
+### Step 14. Air Hockey: two players on one phone (owner's request)
+
+A new way to play Air Hockey: two people share one phone laid flat between them. The table fills
+the screen; each player plays with their own mallet in their own half, both at once (multi-touch:
+each half follows only the finger that started in it). The far player's score, messages and
+result read the right way up for them (turned 180 degrees). Same physics, goals and first-to
+score as solo; a pause button in the middle; Rematch and Back at the end. No network, no server.
+It is offered on Air Hockey's page and setup next to "Play solo" ("Two on this phone"). *Done
+when* a test moves both mallets at once and each half ignores the other player's finger, a goal
+at each end scores for the right player, a full game ends with a result, and screenshots in light
+and dark show the turned far side.
+
 ## 5. Not in this round
 
 - Diagonal words in Word Hunt.

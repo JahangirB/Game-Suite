@@ -75,7 +75,9 @@ quick **reactions** (👍 👏 🔥 😂 😮 😅 🤔 😎 ❤️ ⏰). The fi
   each other small updates 20 times a second. Online, the server only passes them along: it
   never stores them (only goals change the room), which keeps a match well inside Cloudflare's
   free limits. Best nearby, where the phones talk directly; online with a partner far away,
-  the delay can be felt. Play the computer at three levels.
+  the delay can be felt. Play the computer at three levels, or two on one phone: lay it flat,
+  each player drags a mallet in their half at the same time, and the far side's score and result
+  are turned to face them. That local game keeps no records.
 
 - **Colour Clash:** the card game everyone knows, for two to four. Match the top card by
   colour or by number or symbol; skip, reverse and +2 cards change the turn, wilds name a

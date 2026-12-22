@@ -44,3 +44,5 @@ Tick a line in the same commit as the work. A line that is not done carries a no
 - [x] **Step 13. Word Hunt: hidden words, one mixed vocabulary** (owner's change; Opus check)
   - [x] No word list or theme; 12+ categories mixed; found count on each chip opens the list
   - [x] No unfound word text in any view; old apps' theme option ignored
+- [x] **Step 14. Air Hockey: two players on one phone** (owner's request)
+  - [x] Split table, both mallets at once, far side turned; goals, end and result; tested

@@ -27,6 +27,10 @@ import com.pippop.ui.theme.Shapes
 import com.pippop.ui.theme.Radius
 import com.pippop.ui.theme.Board
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.pointer.PointerInputChange
+import com.pippop.game.hockey.Side
+import com.pippop.game.hockey.TwoTouch
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -106,8 +110,19 @@ private class PuckTrail {
  * your half). [onMove] gets table coordinates.
  */
 @Composable
-fun HockeyRink(frame: HockeyFrame, myColor: Color, theirColor: Color, onMove: ((Float, Float) -> Unit)?, modifier: Modifier = Modifier) {
+fun HockeyRink(
+    frame: HockeyFrame,
+    myColor: Color,
+    theirColor: Color,
+    onMove: ((Float, Float) -> Unit)?,
+    modifier: Modifier = Modifier,
+    /** Two people on one phone: each finger moves the mallet of the half it went down in (table coordinates). */
+    onTouch: ((Side, Float, Float) -> Unit)? = null,
+    /** The far player's score is drawn turned 180°, for the person on the other side of the phone. */
+    turnFarSide: Boolean = false,
+) {
     val move by rememberUpdatedState(onMove)
+    val touchSide by rememberUpdatedState(onTouch)
     // Sounds from the frames themselves: a goal when the score goes up, and a tock whenever the
     // puck turns back, off a paddle (louder the faster it leaves) or, thinner, off a wall.
     val sfx = rememberSfx()
@@ -160,7 +175,26 @@ fun HockeyRink(frame: HockeyFrame, myColor: Color, theirColor: Color, onMove: ((
             if (byPaddle) sfx.play(Sound.HOCKEY_HIT, speed) else sfx.play(Sound.HOCKEY_WALL, speed)
         }
     }
-    val touch = if (onMove == null) Modifier else Modifier.pointerInput(Unit) {
+    val touch = if (onTouch != null) Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            val owners = TwoTouch()
+            val scale = size.width / Hockey.W
+            fun follow(c: PointerInputChange) {
+                val id = c.id.value
+                if (!c.pressed) { owners.up(id); return }
+                val x = c.position.x / scale
+                val y = c.position.y / scale
+                val side = owners.side(id) ?: owners.down(id, y) ?: return
+                c.consume()
+                touchSide?.invoke(side, x, y)
+            }
+            follow(awaitFirstDown(requireUnconsumed = false))
+            do {
+                val event = awaitPointerEvent()
+                event.changes.forEach(::follow)
+            } while (event.changes.any { it.pressed })
+        }
+    } else if (onMove == null) Modifier else Modifier.pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown()
             val scale = size.width / Hockey.W
@@ -184,7 +218,9 @@ fun HockeyRink(frame: HockeyFrame, myColor: Color, theirColor: Color, onMove: ((
         // number blinks while the goal flashes.
         fun number(text: TextLayoutResult, centreY: Float, mine: Boolean) {
             val blink = lit > 0f && scoredBy == (if (mine) 1 else 2) && (lit * 6).toInt() % 2 == 0
-            drawText(text, Puck.copy(alpha = if (blink) 0.5f else 0.16f), Offset(size.width / 2 - text.size.width / 2f, centreY - text.size.height / 2f))
+            val colour = Puck.copy(alpha = if (blink) 0.5f else 0.16f)
+            val corner = Offset(size.width / 2 - text.size.width / 2f, centreY - text.size.height / 2f)
+            if (turnFarSide && !mine) rotate(180f, Offset(size.width / 2, centreY)) { drawText(text, colour, corner) } else drawText(text, colour, corner)
         }
         number(theirText, size.height * 0.25f, false)
         number(mineText, size.height * 0.75f, true)

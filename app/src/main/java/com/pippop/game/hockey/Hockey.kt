@@ -60,8 +60,8 @@ data class HockeyFrame(
 fun Body.flip() = Body(Hockey.W - x, Hockey.H - y, -vx, -vy)
 
 /** The table's physics. The host's phone (or the solo game) runs one of these. */
-class HockeyTable {
-    var frame = HockeyFrame.start()
+class HockeyTable(start: HockeyFrame = HockeyFrame.start()) {
+    var frame = start
         private set
 
     /** Where each paddle's player wants it; it moves there on the next step. */

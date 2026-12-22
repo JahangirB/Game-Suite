@@ -146,6 +146,8 @@ fun HomeScreen(
     onProfile: () -> Unit,
     /** Starts a game alone or against the computer, with the setup the sheet states (every game but Draw & Guess). */
     onSolo: (GameKind, Map<String, String>) -> Unit,
+    /** Two people on one phone (Air Hockey only): starts that local game. */
+    onTwoOnPhone: (GameKind) -> Unit = {},
     /** The solo setup of a game was changed in its sheet: remember it. */
     onSoloSetup: (GameKind, Map<String, String>) -> Unit = { _, _ -> },
     /** Games alone that were started and not finished (Sudoku's is [SoloUiState.canContinue]). */
@@ -395,6 +397,7 @@ fun HomeScreen(
                     unfinished = unfinished,
                     onContinue = { close(); tiles.pending = kind; if (kind == GameKind.SUDOKU) onContinue() else onContinueSolo(kind) },
                     onSolo = start,
+                    onTwoPlayers = if (kind == GameKind.HOCKEY) ({ close(); tiles.pending = kind; onTwoOnPhone(kind) }) else null,
                     onSetup = { key, value -> onSoloSetup(kind, setup + (key to value)) },
                     onChange = { changing = true },
                     onPartner = { close(); onPlayWithPartner(kind) },
@@ -722,6 +725,8 @@ internal fun GameSheet(
     onChange: () -> Unit,
     onPartner: () -> Unit,
     onInvite: () -> Unit,
+    /** Two on one phone, where the game has it (Air Hockey): its button sits under "Play solo". */
+    onTwoPlayers: (() -> Unit)? = null,
 ) {
     val p = AppTheme.palette
     var showRules by rememberSaveable(kind) { mutableStateOf(false) }
@@ -780,6 +785,7 @@ internal fun GameSheet(
         } else {
             SoloSetupRow(kind, setup, onSetup, onChange)
             SecondaryButton(if (unfinished) "New solo game · ${SoloSetups.spec(kind)?.buttonText(setup).orEmpty()}" else soloLabel(kind, setup), onSolo)
+            if (onTwoPlayers != null) SecondaryButton("Two on this phone", onTwoPlayers)
         }
         if (room == null && kind != GameKind.DRAW) {
             Text("To play together, connect first, at the top of the home.", color = p.muted, fontSize = TextSize.Body)

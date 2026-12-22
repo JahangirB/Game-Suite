@@ -95,6 +95,7 @@ import com.pippop.ui.screens.SoloGridScreen
 import com.pippop.ui.screens.SoloLudoScreen
 import com.pippop.ui.screens.SoloClashScreen
 import com.pippop.ui.screens.SoloHockeyScreen
+import com.pippop.ui.screens.TwoHockeyScreen
 import com.pippop.ui.screens.SoloNumbersScreen
 import com.pippop.ui.screens.SoloWordsScreen
 import com.pippop.ui.screens.WordRaceScreen
@@ -139,7 +140,7 @@ import com.pippop.ui.screens.TileBounds
 import com.pippop.ui.screens.TileTransition
 import kotlinx.coroutines.launch
 
-private enum class Dest { HOME, PROFILE, SCORES, STORE, SOLO, SHIPS, CONNECT4, DOTS, MEMORY, WORDS, TTT, DOMINOES, NUMBERS, HOCKEY, CLASH, LUDO, GRID, BALLOON, CODE, SLIDE, BINGO, GOLF, BLOCKS, LADDER, HUNT }
+private enum class Dest { HOME, PROFILE, SCORES, STORE, SOLO, SHIPS, CONNECT4, DOTS, MEMORY, WORDS, TTT, DOMINOES, NUMBERS, HOCKEY, HOCKEY2, CLASH, LUDO, GRID, BALLOON, CODE, SLIDE, BINGO, GOLF, BLOCKS, LADDER, HUNT }
 
 /** The screen of a game's solo play (Draw & Guess has none). */
 private fun soloDest(game: GameKind) = when (game) {
@@ -184,6 +185,7 @@ fun PipPopApp(
     dominoes: SoloDominoesViewModel = viewModel(),
     numbers: SoloNumbersViewModel = viewModel(),
     hockey: SoloHockeyViewModel = viewModel(),
+    twoHockey: TwoHockeyViewModel = viewModel(),
     clash: SoloClashViewModel = viewModel(),
     ludo: SoloLudoViewModel = viewModel(),
     grid: SoloGridViewModel = viewModel(),
@@ -210,6 +212,7 @@ fun PipPopApp(
     val dominoesState by dominoes.state.collectAsStateWithLifecycle()
     val numbersState by numbers.state.collectAsStateWithLifecycle()
     val hockeyState by hockey.state.collectAsStateWithLifecycle()
+    val twoHockeyState by twoHockey.state.collectAsStateWithLifecycle()
     val clashState by clash.state.collectAsStateWithLifecycle()
     val ludoState by ludo.state.collectAsStateWithLifecycle()
     val gridState by grid.state.collectAsStateWithLifecycle()
@@ -316,6 +319,8 @@ fun PipPopApp(
     // A solo Word Hunt (and its computer finders) waits while the app is in the background or its screen is not showing.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { hunt.setForeground(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hunt.setForeground(false) }
+    // Two on one phone: the game waits when the app goes to the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { twoHockey.pause() }
     LaunchedEffect(dest) { hunt.setOnScreen(dest == Dest.HUNT) }
     // A game opened from its Home tile grows out of it and shrinks back into it; every other
     // way of getting to a screen, and every other way home, stays an instant switch.
@@ -498,6 +503,7 @@ fun PipPopApp(
                         dest == Dest.DOMINOES -> SoloDominoesScreen(dominoesState, dominoes, onHome = goHome)
                         dest == Dest.NUMBERS -> SoloNumbersScreen(numbersState, numbers, onHome = goHome)
                         dest == Dest.HOCKEY -> SoloHockeyScreen(hockeyState, hockey, onHome = goHome)
+                        dest == Dest.HOCKEY2 -> TwoHockeyScreen(twoHockeyState, twoHockey, onHome = goHome)
                         dest == Dest.CLASH -> SoloClashScreen(clashState, clash, onHome = goHome)
                         dest == Dest.LUDO -> SoloLudoScreen(ludoState, ludo, onHome = goHome)
                         dest == Dest.GRID -> SoloGridScreen(gridState, grid, onHome = goHome)
@@ -527,6 +533,11 @@ fun PipPopApp(
                             },
                             onProfile = { dest = Dest.PROFILE },
                             onSoloSetup = app::setSoloSetup,
+                            onTwoOnPhone = { game ->
+                                app.noteGamePlayed(game)
+                                twoHockey.start()
+                                go(Dest.HOCKEY2)
+                            },
                             soloUnfinished = unfinished,
                             // Back to a game that was left unfinished: nothing starts.
                             onContinueSolo = { game -> go(soloDest(game)) },

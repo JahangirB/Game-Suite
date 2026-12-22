@@ -356,6 +356,7 @@ private fun hockey(): List<TutorialStep> {
         TutorialStep("Drag to hit the puck", "The puck takes your paddle's speed: swing through it to shoot hard.", rink(hit), aspect),
         TutorialStep("Score at the far end", "The puck bounces off the sides. Get it into their goal.", rink(goal), aspect),
         TutorialStep("First to ${Hockey.GOALS} wins", "Against your partner it's live, so play nearby where the phones talk directly.", rink(start.copy(bottomScore = 6, topScore = 4)), aspect),
+        TutorialStep("Two on this phone", "Lay it flat between you. Each of you drags a paddle in your own half, both at once.", rink(start), aspect),
     )
 }
 

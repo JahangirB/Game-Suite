@@ -203,6 +203,7 @@ val GameKind.rules: List<RulePoint>
             "Paddle" to "Drag your paddle. It stays in your half.",
             "Puck" to "The puck bounces off the sides and takes the speed of your paddle, so swing through it to shoot hard.",
             "Live" to "Against your partner it's live: best nearby, where the phones talk directly.",
+            "One phone" to "Two on this phone: lay it flat between you. Each plays their own half, both at once.",
         )
         GameKind.CLASH -> pts(
             "Goal" to "Everyone starts with seven cards. First to play their last card wins.",
