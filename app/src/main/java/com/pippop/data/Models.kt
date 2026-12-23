@@ -414,6 +414,8 @@ data class RoomState(
     val sudokuShapes: Boolean = false,
     /** Sudoku: how this round's grids are joined ([puzzle] is that shape's size squared). */
     val shape: com.pippop.game.SudokuShape = com.pippop.game.SudokuShape.CLASSIC,
+    /** Sudoku: what this round's puzzle carries besides its numbers ([com.pippop.game.SudokuRules]); null when none. */
+    val marks: String? = null,
     /** Dots & Boxes: the board the opener picked ("4x4", "5x5", "6x6" or "heart"). */
     val dotsBoard: String = "4x4",
     /** Code Breaker: the settings the opener picked. */
@@ -453,6 +455,9 @@ data class RoomState(
     val memoryPairs get() = memoryCards / 2
 
     val picksByOpener get() = game == GameKind.SUDOKU && sudokuOpener && "sudoku-opener" in caps
+
+    /** Sudoku: the layouts this room can be set to; the newer ones only where it knows them. */
+    val sudokuChoices get() = com.pippop.game.SudokuShape.offered.filter { !it.added || com.pippop.data.nearby.LocalRoom.SUDOKU_LAYOUTS in caps }
 
     /** Sudoku together: one grid for everyone. */
     val together get() = game == GameKind.SUDOKU && sudokuTogether
@@ -524,6 +529,7 @@ fun parseRoom(json: JSONObject) = RoomState(
     sudokuShapes = GameKind.from(json.stringOrNull("game")) == GameKind.SUDOKU && json.optJSONObject("options")?.has("shape") == true,
     sudokuShape = com.pippop.game.SudokuShape.from(json.optJSONObject("options")?.takeIf { GameKind.from(json.stringOrNull("game")) == GameKind.SUDOKU }?.optString("shape")),
     shape = com.pippop.game.SudokuShape.from(json.stringOrNull("shape")),
+    marks = json.stringOrNull("marks"),
     sudokuTogether = json.optJSONObject("options")?.takeIf { GameKind.from(json.stringOrNull("game")) == GameKind.SUDOKU }?.optString("mode") == "together",
     dotsBoard = json.optJSONObject("options")?.takeIf { GameKind.from(json.stringOrNull("game")) == GameKind.DOTS }?.optString("board")?.takeIf { it.isNotEmpty() } ?: "4x4",
     codeRules = json.optJSONObject("options")?.takeIf { GameKind.from(json.stringOrNull("game")) == GameKind.CODE }?.let { com.pippop.game.code.CodeRules.from(it) } ?: com.pippop.game.code.CodeRules(),

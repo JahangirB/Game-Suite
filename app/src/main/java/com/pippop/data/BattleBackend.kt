@@ -6,6 +6,20 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
 
 /**
+ * A puzzle the opener's phone made, as their Ready carries it ("big"): the board's text, its
+ * answer and, for Jigsaw, Sums and Hidden word, the marks (left out otherwise, as older apps do).
+ */
+data class SentPuzzle(val puzzle: String, val solution: String, val marks: String? = null) {
+    fun toJson(): JSONObject = JSONObject().put("puzzle", puzzle).put("solution", solution).put("marks", marks)
+
+    companion object {
+        fun from(json: JSONObject) = SentPuzzle(
+            json.optString("puzzle"), json.optString("solution"), if (json.isNull("marks")) null else json.optString("marks"),
+        )
+    }
+}
+
+/**
  * A way to reach a battle room. Every call returns the room as this player sees it (the
  * JSON both servers send). Polling servers return null [pushes]; live ones push changes.
  */
@@ -100,8 +114,8 @@ interface BattleBackend {
     /** Draw & Guess: the drawer takes back the last line. */
     suspend fun undoStroke(code: String, playerId: String): JSONObject = throw ApiException("Undo needs the latest Pip & Pop.")
 
-    /** Sudoku on joined grids: ready for [difficulty]; the opener sends the puzzle ([big]: puzzle to solution). */
-    suspend fun readyBig(code: String, playerId: String, ready: Boolean, difficulty: Difficulty?, big: Pair<String, String>?): JSONObject =
+    /** Sudoku on any layout but Classic: ready for [difficulty]; the opener sends the puzzle ([big]). */
+    suspend fun readyBig(code: String, playerId: String, ready: Boolean, difficulty: Difficulty?, big: SentPuzzle?): JSONObject =
         if (big == null) ready(code, playerId, ready, difficulty) else throw ApiException("Big boards need the latest Pip & Pop.")
 
     /** Sudoku together: puts [digit] in [cell] of the shared grid. */
@@ -140,8 +154,8 @@ interface BattleBackend {
 
     companion object {
         /** The games this app can play, sent when joining so a server can ask older apps to update. */
-        /** The games this app knows, "sudoku-big" (it plays Sudoku boards of joined grids) and "sudoku-opener" (whoever opens Sudoku picks the level) and "memory-photos" (it shows Memory Pairs cards with the players' photos). */
-        val SUPPORTED_GAMES: String = GameKind.entries.joinToString(",") { it.key } + "," + com.pippop.data.nearby.LocalRoom.BIG_SUDOKU + "," + com.pippop.data.nearby.LocalRoom.SUDOKU_OPENER + "," + com.pippop.data.nearby.LocalRoom.MEMORY_PHOTOS
+        /** The games this app knows, "sudoku-big" (it plays Sudoku boards of joined grids) and "sudoku-opener" (whoever opens Sudoku picks the level) and "memory-photos" (it shows Memory Pairs cards with the players' photos) and "sudoku-layouts" (it plays the layouts added after the first joined ones). */
+        val SUPPORTED_GAMES: String = GameKind.entries.joinToString(",") { it.key } + "," + com.pippop.data.nearby.LocalRoom.BIG_SUDOKU + "," + com.pippop.data.nearby.LocalRoom.SUDOKU_OPENER + "," + com.pippop.data.nearby.LocalRoom.MEMORY_PHOTOS + "," + com.pippop.data.nearby.LocalRoom.SUDOKU_LAYOUTS
 
         /** Apps Script links poll; anything else is a Cloudflare server with a live connection. */
         fun forUrl(url: String, password: String): BattleBackend =

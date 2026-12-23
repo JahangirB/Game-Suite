@@ -58,6 +58,7 @@ import com.pippop.data.PackSticker
 import com.pippop.data.StickerStore
 import com.pippop.data.Reaction
 import com.pippop.data.RoomState
+import com.pippop.data.SentPuzzle
 import com.pippop.data.MatchRecord
 import com.pippop.data.GameFacts
 import com.pippop.data.ScoreStore
@@ -711,7 +712,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
             // Any layout but Classic: this phone makes the puzzle (in a moment) and sends it with Ready.
             sendReady(room.copy(me = me)) { b, id ->
                 val made = makeSudoku(shape, level)
-                b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
+                b.readyBig(room.code, id, true, level, SentPuzzle(made.puzzle, made.solution, made.marks))
             }
             return
         }
@@ -732,7 +733,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         if (ready && room.setsOptions && shape.phoneMade) {
             sendReady(shown) { b, id ->
                 val made = makeSudoku(shape, level)
-                b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
+                b.readyBig(room.code, id, true, level, SentPuzzle(made.puzzle, made.solution, made.marks))
             }
         } else {
             sendReady(shown) { b, id -> b.ready(room.code, id, ready, if (room.setsOptions) level else null) }
@@ -2252,7 +2253,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
             if (puzzle != null && room.round != loadedRound) {
                 loadedRound = room.round
                 lastSentBoard = null
-                next = next.copy(board = BoardState.fromPuzzle(puzzle, room.shape), selected = null, notesMode = false)
+                next = next.copy(board = BoardState.fromPuzzle(puzzle, room.shape, room.marks), selected = null, notesMode = false)
             }
             // Sudoku together: everyone's digits, as the room has them.
             room.coop?.let { c -> next.board?.let { b -> next = next.copy(board = b.shared(c.board)) } }

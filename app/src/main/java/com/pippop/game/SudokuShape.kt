@@ -38,6 +38,9 @@ enum class SudokuShape(val key: String, val label: String, val grids: List<Pair<
     /** Everything but Classic: the opener's phone makes the puzzle, the room checks it, and it sets no best time. */
     val phoneMade get() = this != CLASSIC
 
+    /** A layout added after the first joined ones: only an app with the "sudoku-layouts" token knows it. */
+    val added get() = ordinal > WINDMILL.ordinal
+
     /** Which grids cover each cell (empty: off the board). */
     val gridsAt: Array<IntArray> = Array(cells) { i ->
         val r = i / size

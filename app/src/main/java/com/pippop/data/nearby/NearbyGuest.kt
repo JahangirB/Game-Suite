@@ -9,6 +9,7 @@ import com.pippop.data.Difficulty
 import com.pippop.data.GameKind
 import com.pippop.data.Hello
 import com.pippop.data.Reaction
+import com.pippop.data.SentPuzzle
 import com.pippop.data.toJson
 import com.pippop.game.ships.Ship
 import com.google.android.gms.nearby.Nearby
@@ -199,10 +200,10 @@ class NearbyGuest(context: Context) : BattleBackend {
     override suspend fun undoStroke(code: String, playerId: String) =
         request(JSONObject().put("type", "unstroke"))
 
-    override suspend fun readyBig(code: String, playerId: String, ready: Boolean, difficulty: Difficulty?, big: Pair<String, String>?) =
+    override suspend fun readyBig(code: String, playerId: String, ready: Boolean, difficulty: Difficulty?, big: SentPuzzle?) =
         request(
             JSONObject().put("type", "ready").put("ready", ready).put("difficulty", difficulty?.key)
-                .put("big", big?.let { JSONObject().put("puzzle", it.first).put("solution", it.second) } ?: JSONObject.NULL),
+                .put("big", big?.toJson() ?: JSONObject.NULL),
         )
 
     override suspend fun coopPlace(code: String, playerId: String, cell: Int, digit: Int) =
