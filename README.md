@@ -509,7 +509,7 @@ install apps; after that each update is two taps. Android only accepts the updat
 signed with the same key as the installed app, and it never installs without your
 confirmation. The offer is never shown during a battle. The updater compares the build number (Android's
 `versionCode`, the CI run number), not the version name, so the name can be anything.
-The version people see is set in `app/version.properties` (`versionName=1.1.000`); change that
+The version people see is set in `app/version.properties` (`versionName=1.2.000`); change that
 one line to release a new version.
 Builds older than the updater (anything installed before it existed) need one manual download.
 

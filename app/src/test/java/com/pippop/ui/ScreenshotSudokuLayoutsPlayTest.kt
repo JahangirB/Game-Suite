@@ -85,6 +85,24 @@ class ScreenshotSudokuLayoutsPlayTest : ScreenshotBase() {
         shot("word-race", dark) { play(room, now) }
     }
 
+    /** A joined board in a solo game, a third filled in and a square chosen in a gold box. */
+    private fun joined(shape: SudokuShape, dark: Boolean) = shot("solo-${shape.key}", dark) {
+        val start = soloGame(shape)
+        val gaps = start.board.cells.indices.filter { shape.onBoard(it) && !start.board.givens[it] }
+        val board = gaps.filterIndexed { k, _ -> k % 3 == 0 }.fold(start.board) { b, i -> b.place(i, start.solution[i]) }
+        SoloScreen(SoloUiState(start.copy(board = board, selected = gaps.first(shape::shared))), SoloViewModel(app), onHome = {})
+    }
+
+    @Test fun butterflyLight() = joined(SudokuShape.BUTTERFLY, false)
+    @Test fun butterflyDark() = joined(SudokuShape.BUTTERFLY, true)
+    @Test fun fanLight() = joined(SudokuShape.FAN, false)
+    @Test fun fanDark() = joined(SudokuShape.FAN, true)
+    @Test fun heartLight() = joined(SudokuShape.HEART, false)
+    @Test fun heartDark() = joined(SudokuShape.HEART, true)
+    @Test fun smileLight() = joined(SudokuShape.SMILE, false)
+    @Test fun smileDark() = joined(SudokuShape.SMILE, true)
+    @Test fun ringLight() = joined(SudokuShape.RING, false)
+    @Test fun ringDark() = joined(SudokuShape.RING, true)
     @Test fun soloWonLight() = shot("word-solo", false) { soloWon() }
     @Test fun soloWonDark() = shot("word-solo", true) { soloWon() }
     @Test fun raceEndLight() = raceEnd(false)

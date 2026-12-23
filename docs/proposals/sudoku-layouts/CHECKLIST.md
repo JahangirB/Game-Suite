@@ -41,6 +41,6 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] How to play, screen reader, README
 - [ ] **Step 9. The last pass**
   - [ ] All checks pass here and in CI
-  - [ ] Every new screen looked at in light and dark
+  - [x] Every new screen looked at in light and dark
   - [ ] The owner has the report and screenshots, and has been asked about the release
 - [ ] **Released:** only after the owner approves it
