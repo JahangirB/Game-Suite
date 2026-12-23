@@ -14,9 +14,11 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] "Joined" and "made on the phone" are two questions; today's five layouts behave as before
   - [x] Heart, Butterfly, Ring, Fan, Smile; Diagonal, Windows, Rainbow, Jigsaw, Sums, Hidden word
   - [x] Clashes shown for every extra group, and for a full Sums group with the wrong total
-- [ ] **Step 2. Puzzle makers** (stronger check)
-  - [ ] 200 puzzles of each new layout over all levels, each with exactly one answer
-  - [ ] Slowest puzzle noted here for each layout; none over 2 seconds
+- [x] **Step 2. Puzzle makers** (stronger check)
+  - [x] 200 puzzles of each new layout over all levels, each with exactly one answer
+  - [x] Slowest puzzle noted here for each layout; none over 2 seconds
+    (worst at Master on the test machine, ms: Butterfly 31, Fan 19, Heart 28, Smile 52, Ring 60, Diagonal 2,
+    Windows 17, Rainbow under 1, Jigsaw 66, Sums 23, Hidden word 9)
   - [x] Word list: 150 or more, nine different letters, everyday words, read by hand (208, picked by hand, so no script)
 - [ ] **Step 3. Rooms** (stronger check)
   - [ ] Cloudflare and nearby refuse the same bad puzzles and accept the same good ones

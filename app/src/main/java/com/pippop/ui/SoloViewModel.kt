@@ -13,6 +13,7 @@ import com.pippop.game.Generator
 import com.pippop.game.SoloGame
 import com.pippop.game.SoloSave
 import com.pippop.game.SoloStatus
+import com.pippop.game.words.Isograms
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,8 +48,10 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(generating = true) }
             val game = withContext(Dispatchers.Default) {
-                if (shape.phoneMade) SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty.holes))
-                else SoloGame.new(difficulty, Generator.generate(difficulty.holes))
+                if (shape.phoneMade) {
+                    Isograms.load(getApplication<Application>())
+                    SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty, words = Isograms.words))
+                } else SoloGame.new(difficulty, Generator.generate(difficulty.holes))
             }
             _state.update { it.copy(game = game, generating = false) }
             SoloRecordStore.current?.clearBroke()

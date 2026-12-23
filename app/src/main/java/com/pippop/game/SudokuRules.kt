@@ -126,7 +126,7 @@ data class SudokuRules(val shape: SudokuShape, val marks: String? = null) {
             return if (ok) null else BAD_MARKS
         }
 
-        private const val GROUP_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+        internal const val GROUP_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
         private val TOTAL = Regex("[1-9][0-9]?")
 
         private fun sumsFit(marks: String): Boolean {
@@ -145,16 +145,19 @@ data class SudokuRules(val shape: SudokuShape, val marks: String? = null) {
         /** The squares of each group letter, in the order the letters first appear. */
         private fun groupsOf(letters: String): List<IntArray> = (0 until 81).groupBy { letters[it] }.values.map { it.toIntArray() }
 
+        /** The squares beside square [i] of a 9 x 9 grid. */
+        internal fun beside(i: Int): List<Int> = listOfNotNull(
+            (i - 1).takeIf { i % 9 > 0 }, (i + 1).takeIf { i % 9 < 8 }, (i - 9).takeIf { i >= 9 }, (i + 9).takeIf { i < 72 },
+        )
+
         /** Whether squares of a 9 x 9 grid are all joined side by side. */
-        private fun joined(cells: List<Int>): Boolean {
+        internal fun joined(cells: List<Int>): Boolean {
             val left = cells.toHashSet()
             val queue = mutableListOf(cells.first())
             left.remove(cells.first())
             while (queue.isNotEmpty()) {
                 val i = queue.removeAt(queue.lastIndex)
-                for (n in intArrayOf(i - 9, i + 9, if (i % 9 > 0) i - 1 else -1, if (i % 9 < 8) i + 1 else -1)) {
-                    if (left.remove(n)) queue += n
-                }
+                for (n in beside(i)) if (left.remove(n)) queue += n
             }
             return left.isEmpty()
         }

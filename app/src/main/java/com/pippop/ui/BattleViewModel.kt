@@ -692,6 +692,12 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Lobby and match ----------------------------------------------------------------------
 
+    /** A puzzle of any layout but Classic, made off the main thread. */
+    private suspend fun makeSudoku(shape: com.pippop.game.SudokuShape, level: Difficulty) = withContext(Dispatchers.Default) {
+        com.pippop.game.words.Isograms.load(getApplication<Application>())
+        com.pippop.game.BigGenerator.generate(shape, level, words = com.pippop.game.words.Isograms.words)
+    }
+
     /**
      * Tapping a level marks you ready for it; tapping your chosen level again cancels.
      * The round starts once both players are ready with the same level.
@@ -704,7 +710,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         if (!cancel && room.game == GameKind.SUDOKU && shape.phoneMade && room.setsOptions) {
             // Any layout but Classic: this phone makes the puzzle (in a moment) and sends it with Ready.
             sendReady(room.copy(me = me)) { b, id ->
-                val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
+                val made = makeSudoku(shape, level)
                 b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
             }
             return
@@ -725,7 +731,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val shown = room.copy(me = room.me.copy(ready = ready, difficulty = if (ready && room.setsOptions) level else room.me.difficulty))
         if (ready && room.setsOptions && shape.phoneMade) {
             sendReady(shown) { b, id ->
-                val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
+                val made = makeSudoku(shape, level)
                 b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
             }
         } else {

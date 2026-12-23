@@ -71,7 +71,7 @@ data class SoloGame(
 
     /** The same puzzle from scratch. */
     fun restart() = copy(
-        board = BoardState.fromPuzzle(puzzle, shape), selected = null, notesMode = false,
+        board = BoardState.fromPuzzle(puzzle, shape, board.rules.marks), selected = null, notesMode = false,
         mistakes = 0, hintsLeft = hintsFor(shape), elapsedMs = 0, status = SoloStatus.PLAYING,
     )
 
@@ -101,7 +101,7 @@ data class SoloGame(
             difficulty = difficulty,
             puzzle = generated.puzzle,
             solution = generated.shape.parse(generated.solution),
-            board = BoardState.fromPuzzle(generated.puzzle, generated.shape),
+            board = BoardState.fromPuzzle(generated.puzzle, generated.shape, generated.marks),
             hintsLeft = hintsFor(generated.shape),
             shape = generated.shape,
         )
