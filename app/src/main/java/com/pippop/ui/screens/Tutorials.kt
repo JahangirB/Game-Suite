@@ -146,6 +146,8 @@ fun tutorialFor(kind: GameKind): List<TutorialStep>? = when (kind) {
     GameKind.CONNECT4 -> connectFour()
     GameKind.DOTS -> dots()
     GameKind.MEMORY -> memory()
+    GameKind.LADDER -> ladder()
+    GameKind.HUNT -> hunt()
     GameKind.WORDS -> words()
     GameKind.DRAW -> draw()
     GameKind.TTT -> ttt()
@@ -262,6 +264,26 @@ private fun words(): List<TutorialStep> {
     )
 }
 
+private fun ladder(): List<TutorialStep> {
+    fun board(chain: List<String>, selected: Int? = null) = @Composable { m: Modifier -> LadderPicture(chain, "WARM", m, selected) }
+    return listOf(
+        TutorialStep("Two secret words", "Each of you picks a real word. A coin flip makes one the start and the other the target.", board(listOf("COLD"))),
+        TutorialStep("Change one letter", "Tap a letter of the last word, pick its new letter, and play. Every step must be a real word.", board(listOf("COLD"), selected = 2)),
+        TutorialStep("The ladder grows", "The changed letter glows and is underlined. Words can't repeat.", board(listOf("COLD", "CORD", "CARD"))),
+        TutorialStep("Spell the target to win", "The move that spells the target wins, even if it was your partner's word. Stuck with no move? You lose.", board(listOf("COLD", "CORD", "CARD", "WARD", "WARM"))),
+    )
+}
+
+private fun hunt(): List<TutorialStep> {
+    fun board(found: List<Pair<String, Char>> = emptyList(), hint: Boolean = false) = @Composable { m: Modifier -> HuntPicture(found, hint, m) }
+    return listOf(
+        TutorialStep("One grid for everyone", "Words hide across and down in a grid of letters. There is no list: you spot them, and a line says how many are left.", board()),
+        TutorialStep("Drag across a word", "Put a finger on its first letter and drag to its last, from either end. Or tap the first letter, then the last.", board(listOf("TIGER" to 'h'))),
+        TutorialStep("The first to finish keeps it", "A found word gets its finder's colour and initial, and counts on their chip: tap a chip to see their words. It scores its length. A wrong drag costs nothing.", board(listOf("TIGER" to 'h', "OWL" to 'g'))),
+        TutorialStep("Stuck? One hint", "A ring pulses where a word starts, for your eyes only. It costs 2 points. Big grids zoom: pinch, and move with two fingers.", board(listOf("TIGER" to 'h'), hint = true)),
+    )
+}
+
 private fun draw(): List<TutorialStep> {
     fun stroke(vararg xy: Float) = DrawStroke(xy, 0, 1)
     val walls = listOf(stroke(0.25f, 0.5f, 0.25f, 0.85f, 0.75f, 0.85f, 0.75f, 0.5f, 0.25f, 0.5f))
@@ -334,6 +356,7 @@ private fun hockey(): List<TutorialStep> {
         TutorialStep("Drag to hit the puck", "The puck takes your paddle's speed: swing through it to shoot hard.", rink(hit), aspect),
         TutorialStep("Score at the far end", "The puck bounces off the sides. Get it into their goal.", rink(goal), aspect),
         TutorialStep("First to ${Hockey.GOALS} wins", "Against your partner it's live, so play nearby where the phones talk directly.", rink(start.copy(bottomScore = 6, topScore = 4)), aspect),
+        TutorialStep("Two on this phone", "Lay it flat between you. Each of you drags a paddle in your own half, both at once.", rink(start), aspect),
     )
 }
 

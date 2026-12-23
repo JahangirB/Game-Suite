@@ -558,7 +558,12 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         // A match you paused stays paused: going to the menu now would give it up.
         if (room.inSession && id != null && !(inMatch && (room.atGame || room.pausedByMe))) {
             val sent = System.currentTimeMillis()
-            applyResponse(if (then != null) newBackend.openGame(room.code, id, then) else newBackend.toMenu(room.code, id), sent, record = false)
+            val answer = try {
+                if (then != null) newBackend.openGame(room.code, id, then) else newBackend.toMenu(room.code, id)
+            } catch (e: ApiException) {
+                throw if (then != null) serverTooOld(e, then, mode == BattleMode.ONLINE) else e
+            }
+            applyResponse(answer, sent, record = false)
         }
     }
 
@@ -570,7 +575,12 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val id = playerId ?: return@runBusy
         _state.update { it.copy(hostGame = game) }
         val sentAt = System.currentTimeMillis()
-        applyResponse(requireBackend().openGame(room.code, id, game), sentAt)
+        val answer = try {
+            requireBackend().openGame(room.code, id, game)
+        } catch (e: ApiException) {
+            throw serverTooOld(e, game, _state.value.mode == BattleMode.ONLINE)
+        }
+        applyResponse(answer, sentAt)
     }
 
     /**
@@ -1073,6 +1083,89 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         if (!room.setsOptions || room.golfLevel == level) return
         sendReady(room.copy(golfLevel = level, me = room.me.copy(ready = false))) { b, id ->
             b.setOptions(room.code, id, JSONObject().put("level", level.key))
+        }
+    }
+
+    /** Word Ladder: whoever opened the game picks the word length (4, 5 or 6) and the turn timer (0, 30 or 60 seconds); everyone gets ready again. */
+    fun setLadderOptions(options: com.pippop.game.words.LadderOptions) {
+        val room = _state.value.room ?: return
+        if (!room.setsOptions || room.ladderOptions == options) return
+        sendReady(room.copy(ladderOptions = options, me = room.me.copy(ready = false))) { b, id ->
+            b.setOptions(room.code, id, JSONObject().put("length", options.length).put("timer", options.timer))
+        }
+    }
+
+    /** Word Hunt: whoever opened the game picks the level, backwards words and timer; everyone gets ready again. The seed is never sent: the room makes it. */
+    fun setHuntOptions(options: com.pippop.game.words.HuntOptions) {
+        val room = _state.value.room ?: return
+        if (!room.setsOptions || room.huntOptions == options.copy(seed = null)) return
+        sendReady(room.copy(huntOptions = options.copy(seed = null), me = room.me.copy(ready = false))) { b, id ->
+            b.setOptions(
+                room.code, id,
+                JSONObject().put("level", options.level.key).put("backwards", options.backwards).put("timer", options.timer),
+            )
+        }
+    }
+
+    /** Word Hunt: claim the word between two cells, dragged from either end. The room says "Not a word here", "Already found by <mark>" or "Too late". */
+    fun huntClaim(r1: Int, c1: Int, r2: Int, c2: Int) =
+        huntMove(JSONObject().put("r1", r1).put("c1", c1).put("r2", r2).put("c2", c2))
+
+    /** Word Hunt: spend this player's one hint (the room shows where an unfound word starts, and takes 2 points). */
+    fun huntHint() = huntMove(JSONObject().put("hint", true))
+
+    /** A Word Hunt move is a race, not a turn: it goes out at once, even while an earlier one is still on its way. */
+    private fun huntMove(move: JSONObject) {
+        val room = _state.value.room ?: return
+        val id = playerId ?: return
+        val b = backend ?: return
+        if (room.game != GameKind.HUNT) return
+        viewModelScope.launch {
+            try {
+                val sentAt = System.currentTimeMillis()
+                applyResponse(b.move(room.code, id, move), sentAt)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                if (!e.fatal) {
+                    haptics.play(Buzz.NOT_ALLOWED)
+                    sfx.play(Sound.ERROR)
+                }
+                if (e.fatal) endSession(e.message) else showMessage(e.message, Tone.Bad)
+            } catch (e: IOException) {
+                showMessage("Network problem, try again.", Tone.Bad)
+            }
+        }
+    }
+
+    /** Word Ladder: change one letter of the last word into [word] (UPPERCASE or not). The server says why not. */
+    fun ladderMove(word: String) = playMove(JSONObject().put("word", word.uppercase()))
+
+    /** Word Ladder: secretly pick [word] (the server checks it and keeps it from the other phone until both are in). */
+    fun ladderPick(word: String) {
+        val s = _state.value
+        val room = s.room ?: return
+        val id = playerId ?: return
+        val b = backend ?: return
+        if (s.firing || room.game != GameKind.LADDER) return
+        _state.update { it.copy(firing = true) }
+        viewModelScope.launch {
+            try {
+                val sentAt = System.currentTimeMillis()
+                applyResponse(b.pick(room.code, id, word.uppercase()), sentAt)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                if (!e.fatal) {
+                    haptics.play(Buzz.NOT_ALLOWED)
+                    sfx.play(Sound.ERROR)
+                }
+                if (e.fatal) endSession(e.message) else showMessage(e.message, Tone.Bad)
+            } catch (e: IOException) {
+                showMessage("Network problem, try again.", Tone.Bad)
+            } finally {
+                _state.update { it.copy(firing = false) }
+            }
         }
     }
 
@@ -2320,3 +2413,10 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         fun displayName(name: String) = name.trim().ifBlank { "Player" }
     }
 }
+
+/**
+ * An online server that does not know [game] says the app is old ("update_needed"): it is the server that is. The player is told
+ * that, in the words used for the games a Google Script link cannot play. Nearby, the same answer is about the other phone's app.
+ */
+internal fun serverTooOld(e: ApiException, game: GameKind, online: Boolean): ApiException =
+    if (online && e.reason == "update_needed") ApiException("${game.label} needs the updated Cloudflare server. Play it nearby, or see \"Choosing a server\" in the README.", reason = "server_old") else e

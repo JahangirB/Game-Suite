@@ -159,7 +159,7 @@ class ProfileStoreTest {
         assertEquals(
             listOf(
                 GameKind.CONNECT4, GameKind.DOTS, GameKind.DRAW, GameKind.NUMBERS, GameKind.HOCKEY, GameKind.GRID,
-                GameKind.BALLOON, GameKind.CODE, GameKind.SLIDE, GameKind.BINGO, GameKind.BLOCKS,
+                GameKind.BALLOON, GameKind.CODE, GameKind.SLIDE, GameKind.BINGO, GameKind.BLOCKS, GameKind.LADDER, GameKind.HUNT,
             ),
             ProfileStore.storeGames(nine),
         )
@@ -329,5 +329,26 @@ class ProfileStoreTest {
         assertEquals(CardBackLook.STRIPES, p.cardBack)
         assertEquals(FrameLook.BLUE, p.frame)
         assertEquals(TileLook.IVORY, p.tile)
+    }
+
+    @Test fun theNewMarkOfTheWordGamesStaysUntilTheirPageIsOpenedOrTheyAreGot() {
+        val s = fresh()
+        val p = s.profile.value
+        assertEquals(setOf(GameKind.LADDER, GameKind.HUNT), GameKind.entries.filter { ProfileStore.isNew(it, p) }.toSet())
+        // A game that was never new has no mark to clear.
+        s.markSeen(GameKind.BINGO)
+        assertTrue(s.profile.value.newSeen.isEmpty())
+        // Opening the page clears one, and the phone remembers it (a new key: nothing else in the file changes).
+        s.markSeen(GameKind.LADDER)
+        assertFalse(ProfileStore.isNew(GameKind.LADDER, s.profile.value))
+        assertTrue(ProfileStore.isNew(GameKind.HUNT, store().profile.value))
+        assertEquals(setOf(GameKind.LADDER), store().profile.value.newSeen)
+        // Getting a game clears it too, and a game already on the shelf is never new.
+        s.addToShelf(GameKind.HUNT)
+        assertFalse(ProfileStore.isNew(GameKind.HUNT, store().profile.value))
+        assertEquals("new_games_seen", "new_games_seen")
+        assertTrue(prefs().contains("new_games_seen"))
+        // Running again with the shelf and the older keys as they were loses nothing.
+        assertTrue(store().profile.value.shelf.contains(GameKind.HUNT))
     }
 }

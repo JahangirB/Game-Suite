@@ -34,6 +34,9 @@ interface TurnMatch {
     /** Plays [move] for [mark]; throws IllegalArgumentException for a move that isn't allowed. */
     fun play(mark: Char, move: JSONObject): TurnResult
 
+    /** As [play], for a game with a clock (Word Ladder's turn timer): [now] in milliseconds. */
+    fun play(mark: Char, move: JSONObject, now: Long): TurnResult = play(mark, move)
+
     /**
      * The round as [mark] sees it: the same JSON the server sends under "turns". [seats] maps
      * each other player's mark to the letter they show as ('o', 'p', 'q'); empty means 'o'.
@@ -56,6 +59,11 @@ interface TurnMatch {
             dotsBoard: String = "4x4",
             /** Memory Pairs: the cards are pairs of the players' photos ("p0", "p1" …), not animals. */
             memoryPhotos: Boolean = false,
+            /** Word Ladder: the word length and the turn timer. */
+            ladder: com.pippop.game.words.LadderOptions = com.pippop.game.words.LadderOptions(),
+            /** Word Hunt: the rules, and when the round starts (after the countdown). The grid's seed comes from [random]. */
+            hunt: com.pippop.game.words.HuntOptions = com.pippop.game.words.HuntOptions(),
+            huntStartAt: Long = 0,
         ): TurnMatch = when (game) {
             GameKind.DOMINOES -> DominoMatch(marks, options, random)
             GameKind.CLASH -> ClashMatch(marks, random)
@@ -67,6 +75,8 @@ interface TurnMatch {
             GameKind.DOTS -> DotsMatch(com.pippop.game.dots.DotsShape.from(dotsBoard))
             GameKind.MEMORY -> MemoryMatch(random, memoryCards, memoryPhotos)
             GameKind.TTT -> TttMatch(tttClassic)
+            GameKind.LADDER -> com.pippop.game.words.LadderMatch(ladder, marks) { random.nextDouble() }
+            GameKind.HUNT -> com.pippop.game.words.HuntMatch(hunt, marks, { random.nextDouble() }, huntStartAt)
             else -> C4Match()
         }
 

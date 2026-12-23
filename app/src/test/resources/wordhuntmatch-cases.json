@@ -1,0 +1,1244 @@
+{
+ "cases": [
+  {
+   "name": "forwards and backwards drags with backwards off, wrong selections, repeats",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 20
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "ICY",
+     "expect": {
+      "score": 3,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "HAIR",
+     "expect": {
+      "score": 4,
+      "over": false
+     },
+     "reverse": true
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "ANGEL",
+     "error": "Not a word here",
+     "trim": 1
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "CLASS",
+     "error": "Not a word here",
+     "trim": -1
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "WAIST",
+     "error": "Not a word here",
+     "diagonal": true
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "HORN",
+     "error": "Not a word here",
+     "endDelta": [
+      1,
+      0
+     ]
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "HORN",
+     "error": "Not a word here",
+     "raw": {
+      "r1": -1,
+      "c1": 0,
+      "r2": 0,
+      "c2": 0
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "HORN",
+     "error": "Not a word here",
+     "raw": {
+      "r1": 2,
+      "c1": 2,
+      "r2": 2,
+      "c2": 2
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "ICY",
+     "error": "Already found by h"
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "ICY",
+     "error": "Already found by h",
+     "reverse": true
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "HAIR",
+     "error": "Already found by g"
+    },
+    {
+     "do": "claim",
+     "mark": "x",
+     "word": "JAM",
+     "error": "You're not in this game."
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "phase": "playing",
+      "scores": {
+       "h": 3,
+       "g": 4
+      },
+      "hintsLeft": {
+       "h": 1,
+       "g": 1
+      },
+      "winner": null,
+      "winners": [],
+      "results": [],
+      "total": 10,
+      "foundCount": 2,
+      "found": [
+       {
+        "word": "ICY",
+        "foundBy": "h",
+        "at": 0
+       },
+       {
+        "word": "HAIR",
+        "foundBy": "g",
+        "at": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "a reversed word and a backwards drag with backwards on",
+   "options": {
+    "level": "medium",
+    "backwards": true,
+    "seed": 5
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "BEACH",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "ARRIVE",
+     "expect": {
+      "score": 6,
+      "over": false
+     },
+     "reverse": true
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "WORM",
+     "expect": {
+      "score": 10,
+      "over": false
+     },
+     "reverse": true
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "CAT",
+     "expect": {
+      "score": 8,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "BEACH",
+     "error": "Already found by h",
+     "reverse": true
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "backwards": true,
+      "width": 12,
+      "height": 12,
+      "scores": {
+       "h": 8,
+       "g": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a hint costs 2 points, only one is allowed, and only its player sees it",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "h",
+     "expect": {
+      "row": 6,
+      "col": 1,
+      "score": 1,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "h",
+     "error": "No hints left"
+    },
+    {
+     "do": "hint",
+     "mark": "g",
+     "expect": {
+      "score": 0,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "scores": {
+       "h": 1,
+       "g": 0
+      },
+      "hintsLeft": {
+       "h": 0,
+       "g": 0
+      },
+      "hints": [
+       {
+        "row": 6,
+        "col": 1
+       }
+      ]
+     }
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "hints": [
+       {
+        "row": 0,
+        "col": 2
+       }
+      ]
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SALAD",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "hints": []
+     }
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "hints": [
+       {
+        "row": 6,
+        "col": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "every word found ends the round, the best score wins",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "CORN",
+     "expect": {
+      "score": 4,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "DOLPHIN",
+     "expect": {
+      "score": 11,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "GATE",
+     "expect": {
+      "score": 15,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "LIBRARY",
+     "expect": {
+      "score": 22,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 25,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "ROCK",
+     "expect": {
+      "score": 4,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "ROSY",
+     "expect": {
+      "score": 8,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SALAD",
+     "expect": {
+      "score": 13,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SOUP",
+     "expect": {
+      "score": 17,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "SQUID",
+     "expect": {
+      "score": 30,
+      "over": true,
+      "winner": "h",
+      "winners": [
+       "h"
+      ],
+      "reason": "all"
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SQUID",
+     "error": "Too late"
+    },
+    {
+     "do": "tick",
+     "now": 999999,
+     "ended": false
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "phase": "over",
+      "winner": "h",
+      "winners": [
+       "h"
+      ],
+      "reason": "all",
+      "results": [
+       {
+        "mark": "h",
+        "score": 30,
+        "found": 6,
+        "rank": 1
+       },
+       {
+        "mark": "g",
+        "score": 17,
+        "found": 4,
+        "rank": 2
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "the timer ends the round",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 10,
+    "timer": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 1000,
+   "steps": [
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "endsAt": 181000,
+      "timer": 3
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "NUT",
+     "expect": {
+      "score": 3,
+      "over": false
+     },
+     "now": 5000
+    },
+    {
+     "do": "tick",
+     "now": 100000,
+     "ended": false
+    },
+    {
+     "do": "tick",
+     "now": 180999,
+     "ended": false
+    },
+    {
+     "do": "tick",
+     "now": 181000,
+     "ended": true,
+     "over": true,
+     "winner": "h",
+     "winners": [
+      "h"
+     ],
+     "reason": "time"
+    },
+    {
+     "do": "tick",
+     "now": 190000,
+     "ended": false
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SOW",
+     "error": "Too late",
+     "now": 181001
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "phase": "over",
+      "winner": "h",
+      "reason": "time"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a claim after the time is up is too late and ends the round",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3,
+    "timer": 5
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SALAD",
+     "expect": {
+      "score": 5,
+      "over": false
+     },
+     "now": 299999
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "error": "Too late",
+     "now": 300000
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "phase": "over",
+      "winner": "g",
+      "winners": [
+       "g"
+      ],
+      "reason": "time",
+      "endsAt": 300000
+     }
+    }
+   ]
+  },
+  {
+   "name": "a tie is a draw",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 10,
+    "timer": 5
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "NUT",
+     "expect": {
+      "score": 3,
+      "over": false
+     },
+     "now": 10
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SOW",
+     "expect": {
+      "score": 3,
+      "over": false
+     },
+     "now": 20
+    },
+    {
+     "do": "tick",
+     "now": 300000,
+     "ended": true,
+     "over": true,
+     "winner": null,
+     "winners": [
+      "h",
+      "g"
+     ],
+     "reason": "time"
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "winner": null,
+      "winners": [
+       "h",
+       "g"
+      ],
+      "results": [
+       {
+        "mark": "h",
+        "score": 3,
+        "found": 1,
+        "rank": 1
+       },
+       {
+        "mark": "g",
+        "score": 3,
+        "found": 1,
+        "rank": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "three players",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 5,
+    "timer": 8
+   },
+   "marks": [
+    "h",
+    "g",
+    "o"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "BEACH",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "o",
+     "word": "CHIPS",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "o",
+     "word": "STUDY",
+     "expect": {
+      "score": 10,
+      "over": false
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "g",
+     "expect": {
+      "score": 3,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "CHIPS",
+     "error": "Already found by o"
+    },
+    {
+     "do": "tick",
+     "now": 480000,
+     "ended": true,
+     "over": true,
+     "winner": "o",
+     "winners": [
+      "o"
+     ],
+     "reason": "time"
+    },
+    {
+     "do": "view",
+     "mark": "o",
+     "expect": {
+      "me": "o",
+      "marks": [
+       "h",
+       "g",
+       "o"
+      ],
+      "scores": {
+       "h": 3,
+       "g": 3,
+       "o": 10
+      },
+      "hintsLeft": {
+       "h": 1,
+       "g": 0,
+       "o": 1
+      },
+      "results": [
+       {
+        "mark": "o",
+        "score": 10,
+        "found": 2,
+        "rank": 1
+       },
+       {
+        "mark": "h",
+        "score": 3,
+        "found": 1,
+        "rank": 2
+       },
+       {
+        "mark": "g",
+        "score": 3,
+        "found": 1,
+        "rank": 2
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "a hint reuses the pool once every unfound word has been hinted",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g",
+    "3",
+    "4"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "CORN",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "DOLPHIN",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "GATE",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "LIBRARY",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "PIG",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "ROCK",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "ROSY",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "SALAD",
+     "expect": {
+      "over": false
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "h",
+     "expect": {
+      "row": 3,
+      "col": 5,
+      "score": 0,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "g",
+     "expect": {
+      "row": 9,
+      "col": 3,
+      "score": 0,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "3",
+     "expect": {
+      "row": 3,
+      "col": 5,
+      "score": 36,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "4",
+     "expect": {
+      "row": 9,
+      "col": 3,
+      "score": 0,
+      "hintsLeft": 0
+     }
+    },
+    {
+     "do": "view",
+     "mark": "3",
+     "expect": {
+      "hints": [
+       {
+        "row": 3,
+        "col": 5
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "four players share ranks",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3,
+    "timer": 5
+   },
+   "marks": [
+    "h",
+    "g",
+    "3",
+    "4"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "SALAD",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "g",
+     "word": "SQUID",
+     "expect": {
+      "score": 5,
+      "over": false
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "3",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     }
+    },
+    {
+     "do": "tick",
+     "now": 300000,
+     "ended": true,
+     "over": true,
+     "winner": null,
+     "winners": [
+      "h",
+      "g"
+     ],
+     "reason": "time"
+    },
+    {
+     "do": "view",
+     "mark": "4",
+     "expect": {
+      "me": "4",
+      "results": [
+       {
+        "mark": "h",
+        "score": 5,
+        "found": 1,
+        "rank": 1
+       },
+       {
+        "mark": "g",
+        "score": 5,
+        "found": 1,
+        "rank": 1
+       },
+       {
+        "mark": "3",
+        "score": 3,
+        "found": 1,
+        "rank": 3
+       },
+       {
+        "mark": "4",
+        "score": 0,
+        "found": 0,
+        "rank": 4
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "with no timer a late tick never ends the round",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "tick",
+     "now": 1000000000000,
+     "ended": false
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     },
+     "now": 1000000000000
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "phase": "playing",
+      "endsAt": 0,
+      "timer": 0,
+      "winner": null,
+      "winners": [],
+      "results": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "a hint at the end time is too late",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3,
+    "timer": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "hint",
+     "mark": "h",
+     "error": "Too late",
+     "now": 180000
+    },
+    {
+     "do": "view",
+     "mark": "g",
+     "expect": {
+      "phase": "over",
+      "winner": null,
+      "winners": [
+       "h",
+       "g"
+      ],
+      "reason": "time",
+      "hintsLeft": {
+       "h": 1,
+       "g": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a player on their own",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     }
+    },
+    {
+     "do": "hint",
+     "mark": "h",
+     "expect": {
+      "score": 1,
+      "hintsLeft": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "nothing counts before the countdown ends",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 5000,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "error": "Wait for the countdown.",
+     "now": 4999
+    },
+    {
+     "do": "hint",
+     "mark": "h",
+     "error": "Wait for the countdown.",
+     "now": 0
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "PIG",
+     "expect": {
+      "score": 3,
+      "over": false
+     },
+     "now": 5000
+    }
+   ]
+  },
+  {
+   "name": "an older app sends a theme: it is ignored and no view carries it",
+   "options": {
+    "level": "easy",
+    "theme": "Animals",
+    "backwards": false,
+    "seed": 3
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "level": "easy",
+      "backwards": false,
+      "total": 10,
+      "foundCount": 0,
+      "found": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "a real word that is not hidden here is refused with its own reason",
+   "options": {
+    "level": "easy",
+    "backwards": false,
+    "seed": 4
+   },
+   "marks": [
+    "h",
+    "g"
+   ],
+   "now": 0,
+   "steps": [
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "ACTOR",
+     "error": "Not one of the hidden words",
+     "raw": {
+      "r1": 2,
+      "c1": 5,
+      "r2": 4,
+      "c2": 5
+     }
+    },
+    {
+     "do": "claim",
+     "mark": "h",
+     "word": "ACTOR",
+     "error": "Not a word here",
+     "raw": {
+      "r1": 0,
+      "c1": 0,
+      "r2": 0,
+      "c2": 0
+     }
+    },
+    {
+     "do": "view",
+     "mark": "h",
+     "expect": {
+      "scores": {
+       "h": 0,
+       "g": 0
+      },
+      "total": 10,
+      "foundCount": 0,
+      "found": []
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -18,6 +18,8 @@ val GameKind.color: Color
         GameKind.DOTS -> Color(0xFF7B6CF0)
         GameKind.MEMORY -> Color(0xFFF2A33A)
         GameKind.WORDS -> Color(0xFF20A47B)
+        GameKind.LADDER -> Color(0xFF6C8EF5)
+        GameKind.HUNT -> Color(0xFF2E9E8F)
         GameKind.DRAW -> Color(0xFFE0569B)
         GameKind.TTT -> Color(0xFF4F46E5)
         GameKind.DOMINOES -> Color(0xFF8B5E34)
@@ -43,6 +45,8 @@ val GameKind.tagline: String
         GameKind.DOTS -> "Close a box, go again"
         GameKind.MEMORY -> "Find the pairs"
         GameKind.WORDS -> "Same word, who finds it first?"
+        GameKind.LADDER -> "Change one letter at a time"
+        GameKind.HUNT -> "Race to find the hidden words"
         GameKind.DRAW -> "One draws, one guesses, as a team"
         GameKind.TTT -> "Three in a row, or nine boards"
         GameKind.DOMINOES -> "Match the ends, play out your hand"
@@ -67,9 +71,9 @@ val GameKind.playersFact: String
 val GameKind.minutes: Int
     get() = when (this) {
         GameKind.CONNECT4, GameKind.MEMORY, GameKind.WORDS, GameKind.TTT, GameKind.NUMBERS, GameKind.HOCKEY,
-        GameKind.SLIDE, GameKind.BALLOON, GameKind.CODE -> 5
+        GameKind.SLIDE, GameKind.BALLOON, GameKind.CODE, GameKind.LADDER -> 5
         GameKind.GRID, GameKind.BINGO -> 3
-        GameKind.SUDOKU, GameKind.SHIPS, GameKind.DOTS, GameKind.CLASH, GameKind.DRAW -> 10
+        GameKind.SUDOKU, GameKind.SHIPS, GameKind.DOTS, GameKind.CLASH, GameKind.DRAW, GameKind.HUNT -> 10
         GameKind.DOMINOES, GameKind.GOLF, GameKind.BLOCKS -> 15
         GameKind.LUDO -> 20
     }
@@ -90,6 +94,22 @@ val GameKind.facts: List<String>
 data class RulePoint(val title: String, val body: String)
 
 private fun pts(vararg p: Pair<String, String>) = p.map { RulePoint(it.first, it.second) }
+
+/** A longer line for a game's page in the Store, for the games added with one (null for the others, whose tagline says enough). */
+val GameKind.about: String?
+    get() = when (this) {
+        GameKind.LADDER -> "Each of you secretly picks a word. Then take turns changing one letter at a time, every step a real word, until someone spells the other's."
+        GameKind.HUNT -> "Everyone races on one grid of letters to find the words hiding in it, across and down. There is no list: you spot them. Play with up to three others, or alone against the clock or computers."
+        else -> null
+    }
+
+/** What a game's page says about its levels (null where it has none to name). */
+val GameKind.levelsFact: String?
+    get() = when (this) {
+        GameKind.LADDER -> "3 levels: 4, 5 or 6 letters"
+        GameKind.HUNT -> "4 sizes, hundreds of hidden words"
+        else -> null
+    }
 
 /** How to play, as four to six points (the first is the goal), shown from the play sheet and the in-game Rules button. */
 val GameKind.rules: List<RulePoint>
@@ -134,6 +154,21 @@ val GameKind.rules: List<RulePoint>
             "Race" to "Everyone gets the same word and sees the others' colours, never their letters.",
             "Winning" to "Fewest tries wins; on a tie, the faster.",
         )
+        GameKind.LADDER -> pts(
+            "Goal" to "Turn one word into the other, changing one letter at a time. Every step must be a real word.",
+            "Words" to "Each of you secretly picks a word. A coin flip decides whose is the start; the other is the target.",
+            "Moves" to "The owner of the target goes first. No word can be used twice.",
+            "Winning" to "Whoever's move spells the target wins. If you have no move, you lose.",
+            "Timer" to "With a turn timer on, a turn that runs out passes to the other player.",
+        )
+        GameKind.HUNT -> pts(
+            "Goal" to "Find the hidden words before the others do. There is no list. Most points wins.",
+            "Finding" to "Drag across a word from either end, or tap its first and last letters. Words run across and down, backwards too when that's on.",
+            "Scoring" to "A word scores its length. The first to finish a drag keeps it.",
+            "Counts" to "Chips count each player's finds. Tap one to see their words.",
+            "Hint" to "One hint each: a ring shows where a word starts, for your eyes only. It costs 2 points.",
+            "Big grids" to "Pinch to zoom, and use two fingers to move.",
+        )
         GameKind.DRAW -> pts(
             "Goal" to "Play as a team over four turns, taking turns to draw. A right guess adds the seconds left, out of 80, to your team score.",
             "Drawing" to "The drawer gets a secret word and draws it. No letters or words in the drawing!",
@@ -168,6 +203,7 @@ val GameKind.rules: List<RulePoint>
             "Paddle" to "Drag your paddle. It stays in your half.",
             "Puck" to "The puck bounces off the sides and takes the speed of your paddle, so swing through it to shoot hard.",
             "Live" to "Against your partner it's live: best nearby, where the phones talk directly.",
+            "One phone" to "Two on this phone: lay it flat between you. Each plays their own half, both at once.",
         )
         GameKind.CLASH -> pts(
             "Goal" to "Everyone starts with seven cards. First to play their last card wins.",
@@ -356,6 +392,16 @@ fun DrawScope.drawGameIcon(kind: GameKind, tint: Color) = scale(size.minDimensio
             // Two rows of letter tiles: the top guess part right, the bottom one solved.
             for (i in 0 until 3) p.rr(2.5 + i * 7, 4, 5.5, 6.5, 1.5, if (i == 1) tint else null, tint, 1.6)
             for (i in 0 until 3) p.rr(2.5 + i * 7, 13, 5.5, 6.5, 1.5, tint)
+        }
+        GameKind.HUNT -> {
+            // A grid of nine letter tiles, one row struck through.
+            for (r in 0 until 3) for (c in 0 until 3) p.rr(3 + c * 6.5, 3 + r * 6.5, 5, 5, 1.2, if (r == 1) tint else null, tint, 1.4)
+        }
+        GameKind.LADDER -> {
+            // A ladder: two rails and three rungs, one rung's tile filled where a letter changed.
+            p.stroke(tint, 1.8) { moveTo(7, 3); lineTo(7, 21); moveTo(17, 3); lineTo(17, 21) }
+            p.stroke(tint, 1.8) { moveTo(7, 7); lineTo(17, 7); moveTo(7, 12); lineTo(17, 12); moveTo(7, 17); lineTo(17, 17) }
+            p.rr(9.5, 9.5, 5, 5, 1.2, tint)
         }
     }
 }

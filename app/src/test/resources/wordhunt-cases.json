@@ -1,0 +1,1324 @@
+{
+ "cases": [
+  {
+   "level": "easy",
+   "backwards": false,
+   "seed": 1,
+   "rows": [
+    "LURCOSMOST",
+    "TMANCHORTQ",
+    "EIWHGDESFA",
+    "HTROFQTFSN",
+    "DTICIODODC",
+    "EETKEAWLOH",
+    "FNEEOISKOI",
+    "AWRYDCASRP",
+    "ISLANDUNNS",
+    "AEOOEGRASS"
+   ],
+   "words": [
+    {
+     "word": "ANCHOR",
+     "row": 1,
+     "col": 2,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "CHIPS",
+     "row": 4,
+     "col": 9,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "COSMOS",
+     "row": 0,
+     "col": 3,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "DOOR",
+     "row": 4,
+     "col": 8,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "FOLK",
+     "row": 3,
+     "col": 7,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "GRASS",
+     "row": 9,
+     "col": 5,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "HOCKEY",
+     "row": 2,
+     "col": 3,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "ISLAND",
+     "row": 8,
+     "col": 0,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "MITTEN",
+     "row": 1,
+     "col": 1,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "WRITER",
+     "row": 2,
+     "col": 2,
+     "dir": "down",
+     "length": 6
+    }
+   ]
+  },
+  {
+   "level": "easy",
+   "backwards": true,
+   "seed": 0,
+   "rows": [
+    "MARSMFRNUM",
+    "ALOUAMVEXH",
+    "TDEIVSPIHC",
+    "WXBFINGERY",
+    "EOVERALLAA",
+    "DRERNECGSR",
+    "OTLSRIATSG",
+    "ESRUNERALF",
+    "FCSHRUBDUN",
+    "WSHEEPIEDA"
+   ],
+   "words": [
+    {
+     "word": "CHIPS",
+     "row": 2,
+     "col": 9,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "FINGER",
+     "row": 3,
+     "col": 3,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "FLARE",
+     "row": 7,
+     "col": 9,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "GRAY",
+     "row": 6,
+     "col": 9,
+     "dir": "up",
+     "length": 4
+    },
+    {
+     "word": "MARS",
+     "row": 0,
+     "col": 0,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "NURSE",
+     "row": 7,
+     "col": 4,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "OVERALL",
+     "row": 4,
+     "col": 1,
+     "dir": "right",
+     "length": 7
+    },
+    {
+     "word": "SHEEP",
+     "row": 9,
+     "col": 1,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "SHRUB",
+     "row": 8,
+     "col": 2,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "STAIRS",
+     "row": 6,
+     "col": 8,
+     "dir": "left",
+     "length": 6
+    }
+   ]
+  },
+  {
+   "level": "medium",
+   "backwards": false,
+   "seed": -1,
+   "rows": [
+    "RSUNHFRIRNTG",
+    "HITEATSSOILT",
+    "NROWZOOSHOBA",
+    "DUSIEWNOADEH",
+    "UOTSBEGWVFRH",
+    "SNWPRLACIOIO",
+    "TCREAMECTAIP",
+    "LSNLNFUTUMLW",
+    "IKAEEHOIADEH",
+    "HUKDRAGONSTI",
+    "SLAUERDRESST",
+    "PLOTRIPZAIVE"
+   ],
+   "words": [
+    {
+     "word": "CREAM",
+     "row": 6,
+     "col": 1,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "DRAGON",
+     "row": 9,
+     "col": 3,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "DRESS",
+     "row": 10,
+     "col": 6,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "DUST",
+     "row": 3,
+     "col": 0,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "FOAM",
+     "row": 4,
+     "col": 9,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SKULL",
+     "row": 7,
+     "col": 1,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "SOIL",
+     "row": 1,
+     "col": 7,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "SONG",
+     "row": 1,
+     "col": 6,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SOW",
+     "row": 2,
+     "col": 7,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "SUN",
+     "row": 0,
+     "col": 1,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "TOWEL",
+     "row": 1,
+     "col": 5,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "TRIP",
+     "row": 11,
+     "col": 3,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "WHITE",
+     "row": 7,
+     "col": 11,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "ZEBRA",
+     "row": 2,
+     "col": 4,
+     "dir": "down",
+     "length": 5
+    }
+   ]
+  },
+  {
+   "level": "medium",
+   "backwards": true,
+   "seed": 123456789,
+   "rows": [
+    "TLRHPILOTCAR",
+    "WAISTHREMRAF",
+    "BRVRDNCUOATS",
+    "GAANADTIGESE",
+    "RDLOEORLMYWH",
+    "ASLRNITIVYIG",
+    "DTEBIGRCEVMT",
+    "EDYCHOENWAIO",
+    "RCCNSWVEYNTD",
+    "ETIHNNLPISOL",
+    "ETDIUFIORTEM",
+    "LORPSTSLOTQT"
+   ],
+   "words": [
+    {
+     "word": "FARMER",
+     "row": 1,
+     "col": 11,
+     "dir": "left",
+     "length": 6
+    },
+    {
+     "word": "GOWN",
+     "row": 6,
+     "col": 5,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "GRADE",
+     "row": 3,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "HIP",
+     "row": 9,
+     "col": 3,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "METRO",
+     "row": 10,
+     "col": 11,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "NAVY",
+     "row": 8,
+     "col": 9,
+     "dir": "up",
+     "length": 4
+    },
+    {
+     "word": "PENCIL",
+     "row": 9,
+     "col": 7,
+     "dir": "up",
+     "length": 6
+    },
+    {
+     "word": "PILOT",
+     "row": 0,
+     "col": 4,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "SILVER",
+     "row": 11,
+     "col": 6,
+     "dir": "up",
+     "length": 6
+    },
+    {
+     "word": "SUNSHINE",
+     "row": 11,
+     "col": 4,
+     "dir": "up",
+     "length": 8
+    },
+    {
+     "word": "SWIM",
+     "row": 3,
+     "col": 10,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "VALLEY",
+     "row": 2,
+     "col": 2,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "WAIST",
+     "row": 1,
+     "col": 0,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "YEAR",
+     "row": 4,
+     "col": 9,
+     "dir": "up",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "level": "hard",
+   "backwards": true,
+   "seed": -2023,
+   "rows": [
+    "YGRAYSVUSHET",
+    "VESTNGRAVITY",
+    "AEKMHEOHOSUR",
+    "MDEAUONGAAGA",
+    "SDYEMRKELLEN",
+    "EHRTISOCKHLU",
+    "BSONDRETTDCT",
+    "SKBAOECRETYA",
+    "IIETENNIKWAF",
+    "ENRYLNOTCINI",
+    "SXGATARYISEO",
+    "TTECRPGNTIMW",
+    "OOLHUSYEOSET",
+    "NUIETSOBOOTD",
+    "ERDSHOTYCBKT",
+    "ITASRATRAOEC"
+   ],
+   "words": [
+    {
+     "word": "ART",
+     "row": 15,
+     "col": 8,
+     "dir": "left",
+     "length": 3
+    },
+    {
+     "word": "BOOT",
+     "row": 13,
+     "col": 7,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "CHESS",
+     "row": 11,
+     "col": 3,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "CYAN",
+     "row": 6,
+     "col": 10,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "GRAVITY",
+     "row": 1,
+     "col": 5,
+     "dir": "right",
+     "length": 7
+    },
+    {
+     "word": "GRAY",
+     "row": 0,
+     "col": 1,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "HUMID",
+     "row": 2,
+     "col": 4,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "ROBE",
+     "row": 5,
+     "col": 2,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SKIN",
+     "row": 6,
+     "col": 1,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SOCK",
+     "row": 5,
+     "col": 5,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "SPANNER",
+     "row": 12,
+     "col": 5,
+     "dir": "up",
+     "length": 7
+    },
+    {
+     "word": "STONE",
+     "row": 10,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "TEAM",
+     "row": 5,
+     "col": 3,
+     "dir": "up",
+     "length": 4
+    },
+    {
+     "word": "TICKET",
+     "row": 11,
+     "col": 8,
+     "dir": "up",
+     "length": 6
+    },
+    {
+     "word": "TOUR",
+     "row": 11,
+     "col": 1,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "TUNA",
+     "row": 6,
+     "col": 11,
+     "dir": "up",
+     "length": 4
+    },
+    {
+     "word": "TURTLE",
+     "row": 13,
+     "col": 4,
+     "dir": "up",
+     "length": 6
+    },
+    {
+     "word": "VEST",
+     "row": 1,
+     "col": 0,
+     "dir": "right",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "level": "hard",
+   "backwards": false,
+   "seed": 42,
+   "rows": [
+    "DCHVOHAROIDN",
+    "SWANAOPFIELD",
+    "HGYMVTPFRUIT",
+    "ELLFOXLMAKER",
+    "CAFSTUELEUHC",
+    "OBYSSTCHESTL",
+    "WUDONCNIMYTI",
+    "ATMHMOIUAHOF",
+    "YCLESSONYAWF",
+    "OHLMFLMGXIES",
+    "GEZSNPMIQZLD",
+    "ARUTGWHITEOB",
+    "WYTEIOCDKNRN",
+    "EATCAMELTATR",
+    "ATERHLATHEEA",
+    "BTAYSFISCOUT"
+   ],
+   "words": [
+    {
+     "word": "APPLE",
+     "row": 0,
+     "col": 6,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "BUTCHER",
+     "row": 5,
+     "col": 1,
+     "dir": "down",
+     "length": 7
+    },
+    {
+     "word": "CAMEL",
+     "row": 13,
+     "col": 3,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "CHEST",
+     "row": 5,
+     "col": 6,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "CLIFF",
+     "row": 4,
+     "col": 11,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "COW",
+     "row": 4,
+     "col": 0,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "FIELD",
+     "row": 1,
+     "col": 7,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "FOX",
+     "row": 3,
+     "col": 3,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "FRUIT",
+     "row": 2,
+     "col": 7,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "GYM",
+     "row": 2,
+     "col": 1,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "LATHE",
+     "row": 14,
+     "col": 5,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "LESSON",
+     "row": 8,
+     "col": 2,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "MAKER",
+     "row": 3,
+     "col": 7,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "SCOUT",
+     "row": 15,
+     "col": 7,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "SWAN",
+     "row": 1,
+     "col": 0,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "TOWEL",
+     "row": 6,
+     "col": 10,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "WHITE",
+     "row": 11,
+     "col": 5,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "YOGA",
+     "row": 8,
+     "col": 0,
+     "dir": "down",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "level": "huge",
+   "backwards": true,
+   "seed": 7,
+   "rows": [
+    "YBGURHEHOTTTIEAU",
+    "TIEINRSMORFERNEM",
+    "EAJAWYLLEUTARINH",
+    "REAEVOLGYDAORTEL",
+    "HFTTAROAETNEIERE",
+    "EITENFAAOKEERCCA",
+    "YSORNDEOLEVERAES",
+    "IEVOFSEUNBRAHTRO",
+    "FTWRSIOALAIWHALE",
+    "NBVETURTLESBSDLL",
+    "XTATTTYTOESNLWRI",
+    "TFEFNTHGILTVAEMM",
+    "SSJLEFRLLAHEDITS",
+    "HEHERCTEWNTBTIEB",
+    "JAEHRTETOWERYERG",
+    "UEESUUWUTGSOHIPU",
+    "DAULCPIREGHWTSNT",
+    "GTNPONIAINEXTECG",
+    "ERPIZZAUEHSOEMOA",
+    "ERSRTHDESKYTLDHA"
+   ],
+   "words": [
+    {
+     "word": "BROW",
+     "row": 13,
+     "col": 11,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "CREEK",
+     "row": 5,
+     "col": 13,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "CURRENT",
+     "row": 16,
+     "col": 4,
+     "dir": "up",
+     "length": 7
+    },
+    {
+     "word": "DESK",
+     "row": 19,
+     "col": 6,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "FERN",
+     "row": 1,
+     "col": 10,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "GLOVE",
+     "row": 3,
+     "col": 7,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "GREY",
+     "row": 14,
+     "col": 15,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "HALL",
+     "row": 12,
+     "col": 10,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "HOT",
+     "row": 0,
+     "col": 7,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "JAW",
+     "row": 2,
+     "col": 2,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "JUDGE",
+     "row": 14,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "LEVER",
+     "row": 6,
+     "col": 8,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "LIGHT",
+     "row": 11,
+     "col": 9,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "PIZZA",
+     "row": 18,
+     "col": 2,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "ROAD",
+     "row": 3,
+     "col": 12,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "ROSY",
+     "row": 6,
+     "col": 3,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "RUGBY",
+     "row": 0,
+     "col": 4,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "SHELF",
+     "row": 15,
+     "col": 3,
+     "dir": "up",
+     "length": 5
+    },
+    {
+     "word": "SMILE",
+     "row": 12,
+     "col": 15,
+     "dir": "up",
+     "length": 5
+    },
+    {
+     "word": "TIDE",
+     "row": 12,
+     "col": 14,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "TOES",
+     "row": 10,
+     "col": 7,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "TOWER",
+     "row": 14,
+     "col": 7,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "TURTLE",
+     "row": 9,
+     "col": 4,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "WHALE",
+     "row": 8,
+     "col": 11,
+     "dir": "right",
+     "length": 5
+    }
+   ]
+  },
+  {
+   "level": "huge",
+   "backwards": false,
+   "seed": 2147483647,
+   "rows": [
+    "UIHETEEJTHICHALK",
+    "AETRRDSWUAKLSILT",
+    "TQTBSZEBRANKTABE",
+    "CFAQTYDPOETEQFAT",
+    "HNTOYNETZCRTUUWU",
+    "ODHWDLRUNEETECIS",
+    "RSYACJOOAEILEEZO",
+    "DAEASDBNRLYENTAC",
+    "ERUOOAOENAPEEDRK",
+    "PRTASLTRDMDNATDJ",
+    "MOEBUHRMNBSASUIU",
+    "OWANRHERIUNIFORM",
+    "OIPOFEUOOEBOXING",
+    "NNAERLWSZWEGLIOI",
+    "ERNFHYGERIHRTAHO",
+    "BQISLRROIATTUIEY",
+    "ALAIUIOCENPRNRLC",
+    "STNNYCWHNEIDEKMI",
+    "IRSCASNBONGOIHED",
+    "NFOINDPGTDHGEMTT"
+   ],
+   "words": [
+    {
+     "word": "BASIN",
+     "row": 15,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "BOXING",
+     "row": 12,
+     "col": 10,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "CHALK",
+     "row": 0,
+     "col": 11,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "CHORD",
+     "row": 3,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "DOG",
+     "row": 17,
+     "col": 11,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "GROW",
+     "row": 14,
+     "col": 6,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "HELMET",
+     "row": 14,
+     "col": 14,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "KETTLE",
+     "row": 2,
+     "col": 11,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "LAMB",
+     "row": 7,
+     "col": 9,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "LYRICS",
+     "row": 13,
+     "col": 5,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "MOON",
+     "row": 10,
+     "col": 0,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "NET",
+     "row": 4,
+     "col": 5,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "PIG",
+     "row": 16,
+     "col": 10,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "POET",
+     "row": 3,
+     "col": 7,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "QUEEN",
+     "row": 3,
+     "col": 12,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "ROBOT",
+     "row": 5,
+     "col": 6,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "ROSE",
+     "row": 11,
+     "col": 7,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SOCK",
+     "row": 5,
+     "col": 15,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "SURF",
+     "row": 9,
+     "col": 4,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "TUNE",
+     "row": 14,
+     "col": 12,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "UNIFORM",
+     "row": 11,
+     "col": 9,
+     "dir": "right",
+     "length": 7
+    },
+    {
+     "word": "WIN",
+     "row": 11,
+     "col": 1,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "WIZARD",
+     "row": 4,
+     "col": 14,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "ZEBRA",
+     "row": 2,
+     "col": 5,
+     "dir": "right",
+     "length": 5
+    }
+   ]
+  },
+  {
+   "level": "easy",
+   "backwards": true,
+   "seed": 99,
+   "rows": [
+    "PNLIONFLAC",
+    "MOOOINIEYH",
+    "ASASEATASI",
+    "LSHSHOWERE",
+    "HEEEEIMJLG",
+    "ILAJRNASCL",
+    "EEDOEOGNAQ",
+    "IPYJAMASDO",
+    "ETPIZHONEY",
+    "RMFWENHUID"
+   ],
+   "words": [
+    {
+     "word": "CALF",
+     "row": 0,
+     "col": 9,
+     "dir": "left",
+     "length": 4
+    },
+    {
+     "word": "HEAD",
+     "row": 3,
+     "col": 2,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "HONEY",
+     "row": 8,
+     "col": 5,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "LAMP",
+     "row": 3,
+     "col": 0,
+     "dir": "up",
+     "length": 4
+    },
+    {
+     "word": "LESSON",
+     "row": 5,
+     "col": 1,
+     "dir": "up",
+     "length": 6
+    },
+    {
+     "word": "LION",
+     "row": 0,
+     "col": 2,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "PYJAMAS",
+     "row": 7,
+     "col": 1,
+     "dir": "right",
+     "length": 7
+    },
+    {
+     "word": "SEAT",
+     "row": 2,
+     "col": 3,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "SHOWER",
+     "row": 3,
+     "col": 3,
+     "dir": "right",
+     "length": 6
+    },
+    {
+     "word": "ZIP",
+     "row": 8,
+     "col": 4,
+     "dir": "left",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "level": "medium",
+   "backwards": true,
+   "seed": 2024,
+   "rows": [
+    "DHCCCOEEIANI",
+    "GLOWHTLIPEEN",
+    "DATHIYHMMTWW",
+    "AOCCSALAURDE",
+    "NAUOERDWBSED",
+    "GMRLLVORLKAI",
+    "ECRDAOCAATHT",
+    "LNENLLUGGAGE",
+    "STNMFLAREEEA",
+    "ARTKICKSAEEH",
+    "GIONAIPYEQRI",
+    "BBISCHBWDAUE"
+   ],
+   "words": [
+    {
+     "word": "ALBUM",
+     "row": 6,
+     "col": 8,
+     "dir": "up",
+     "length": 5
+    },
+    {
+     "word": "ANGEL",
+     "row": 3,
+     "col": 0,
+     "dir": "down",
+     "length": 5
+    },
+    {
+     "word": "CHISEL",
+     "row": 0,
+     "col": 4,
+     "dir": "down",
+     "length": 6
+    },
+    {
+     "word": "COD",
+     "row": 6,
+     "col": 6,
+     "dir": "up",
+     "length": 3
+    },
+    {
+     "word": "COLD",
+     "row": 3,
+     "col": 3,
+     "dir": "down",
+     "length": 4
+    },
+    {
+     "word": "CURRENT",
+     "row": 3,
+     "col": 2,
+     "dir": "down",
+     "length": 7
+    },
+    {
+     "word": "FLARE",
+     "row": 8,
+     "col": 4,
+     "dir": "right",
+     "length": 5
+    },
+    {
+     "word": "GLOW",
+     "row": 1,
+     "col": 0,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "KICK",
+     "row": 9,
+     "col": 3,
+     "dir": "right",
+     "length": 4
+    },
+    {
+     "word": "LIP",
+     "row": 1,
+     "col": 6,
+     "dir": "right",
+     "length": 3
+    },
+    {
+     "word": "LUGGAGE",
+     "row": 7,
+     "col": 5,
+     "dir": "right",
+     "length": 7
+    },
+    {
+     "word": "PIANO",
+     "row": 10,
+     "col": 6,
+     "dir": "left",
+     "length": 5
+    },
+    {
+     "word": "RIB",
+     "row": 9,
+     "col": 1,
+     "dir": "down",
+     "length": 3
+    },
+    {
+     "word": "TIDE",
+     "row": 6,
+     "col": 11,
+     "dir": "up",
+     "length": 4
+    }
+   ]
+  }
+ ]
+}

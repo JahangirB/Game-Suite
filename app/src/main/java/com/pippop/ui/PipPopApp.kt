@@ -67,6 +67,10 @@ import com.pippop.ui.screens.SoloConnectFourScreen
 import com.pippop.ui.screens.SoloDotsScreen
 import com.pippop.ui.screens.SoloMemoryScreen
 import com.pippop.ui.screens.TurnGameScreen
+import com.pippop.ui.screens.LadderGameScreen
+import com.pippop.ui.screens.HuntGameScreen
+import com.pippop.ui.screens.SoloLadderScreen
+import com.pippop.ui.screens.SoloHuntScreen
 import com.pippop.ui.screens.SoloTttScreen
 import com.pippop.ui.screens.SoloDominoesScreen
 import com.pippop.ui.screens.DominoesGameScreen
@@ -91,6 +95,7 @@ import com.pippop.ui.screens.SoloGridScreen
 import com.pippop.ui.screens.SoloLudoScreen
 import com.pippop.ui.screens.SoloClashScreen
 import com.pippop.ui.screens.SoloHockeyScreen
+import com.pippop.ui.screens.TwoHockeyScreen
 import com.pippop.ui.screens.SoloNumbersScreen
 import com.pippop.ui.screens.SoloWordsScreen
 import com.pippop.ui.screens.WordRaceScreen
@@ -103,6 +108,7 @@ import com.pippop.ui.screens.ShipsGameScreen
 import com.pippop.ui.screens.SoloScreen
 import com.pippop.ui.screens.SoloShipsScreen
 import com.pippop.data.GameKind
+import com.pippop.data.ProfileStore
 import com.pippop.ui.screens.UpdateDialog
 import com.pippop.ui.art.ReactionBurst
 import com.pippop.ui.screens.LocalShipLook
@@ -134,7 +140,7 @@ import com.pippop.ui.screens.TileBounds
 import com.pippop.ui.screens.TileTransition
 import kotlinx.coroutines.launch
 
-private enum class Dest { HOME, PROFILE, SCORES, STORE, SOLO, SHIPS, CONNECT4, DOTS, MEMORY, WORDS, TTT, DOMINOES, NUMBERS, HOCKEY, CLASH, LUDO, GRID, BALLOON, CODE, SLIDE, BINGO, GOLF, BLOCKS }
+private enum class Dest { HOME, PROFILE, SCORES, STORE, SOLO, SHIPS, CONNECT4, DOTS, MEMORY, WORDS, TTT, DOMINOES, NUMBERS, HOCKEY, HOCKEY2, CLASH, LUDO, GRID, BALLOON, CODE, SLIDE, BINGO, GOLF, BLOCKS, LADDER, HUNT }
 
 /** The screen of a game's solo play (Draw & Guess has none). */
 private fun soloDest(game: GameKind) = when (game) {
@@ -158,6 +164,8 @@ private fun soloDest(game: GameKind) = when (game) {
     GameKind.BLOCKS -> Dest.BLOCKS
     // Draw & Guess needs two players; its sheet offers no solo game.
     GameKind.DRAW -> Dest.HOME
+    GameKind.LADDER -> Dest.LADDER
+    GameKind.HUNT -> Dest.HUNT
     GameKind.SUDOKU -> Dest.SOLO
 }
 
@@ -177,6 +185,7 @@ fun PipPopApp(
     dominoes: SoloDominoesViewModel = viewModel(),
     numbers: SoloNumbersViewModel = viewModel(),
     hockey: SoloHockeyViewModel = viewModel(),
+    twoHockey: TwoHockeyViewModel = viewModel(),
     clash: SoloClashViewModel = viewModel(),
     ludo: SoloLudoViewModel = viewModel(),
     grid: SoloGridViewModel = viewModel(),
@@ -186,6 +195,8 @@ fun PipPopApp(
     bingo: SoloBingoViewModel = viewModel(),
     golf: SoloGolfViewModel = viewModel(),
     blocks: SoloBlocksViewModel = viewModel(),
+    ladder: SoloLadderViewModel = viewModel(),
+    hunt: SoloHuntViewModel = viewModel(),
 ) {
     val p = AppTheme.palette
     val profile by app.profile.collectAsStateWithLifecycle()
@@ -201,6 +212,7 @@ fun PipPopApp(
     val dominoesState by dominoes.state.collectAsStateWithLifecycle()
     val numbersState by numbers.state.collectAsStateWithLifecycle()
     val hockeyState by hockey.state.collectAsStateWithLifecycle()
+    val twoHockeyState by twoHockey.state.collectAsStateWithLifecycle()
     val clashState by clash.state.collectAsStateWithLifecycle()
     val ludoState by ludo.state.collectAsStateWithLifecycle()
     val gridState by grid.state.collectAsStateWithLifecycle()
@@ -210,6 +222,8 @@ fun PipPopApp(
     val bingoState by bingo.state.collectAsStateWithLifecycle()
     val golfState by golf.state.collectAsStateWithLifecycle()
     val blocksState by blocks.state.collectAsStateWithLifecycle()
+    val ladderState by ladder.state.collectAsStateWithLifecycle()
+    val huntState by hunt.state.collectAsStateWithLifecycle()
     // The games alone that were started and not finished: their sheet offers to carry on.
     val unfinished = buildSet {
         if (connectFourState.level != null && connectFourState.result == null) add(GameKind.CONNECT4)
@@ -229,6 +243,8 @@ fun PipPopApp(
         if (bingoState.computers > 0 && bingoState.winner == null) add(GameKind.BINGO)
         if (golfState.view != null && golfState.result == null) add(GameKind.GOLF)
         if (blocksState.view != null && blocksState.result == null) add(GameKind.BLOCKS)
+        if (ladderState.view?.phase.let { it != null && it != "over" }) add(GameKind.LADDER)
+        if (huntState.view != null && !huntState.over) add(GameKind.HUNT)
     }
     val snackbar = remember { SnackbarHostState() }
     var dest by rememberSaveable { mutableStateOf(Dest.HOME) }
@@ -300,6 +316,12 @@ fun PipPopApp(
     LaunchedEffect(room?.status) { if (room?.inMatch == true) setupOpen.value = false }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { battle.setForeground(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { battle.setForeground(false) }
+    // A solo Word Hunt (and its computer finders) waits while the app is in the background or its screen is not showing.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { hunt.setForeground(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hunt.setForeground(false) }
+    // Two on one phone: the game waits when the app goes to the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { twoHockey.pause() }
+    LaunchedEffect(dest) { hunt.setOnScreen(dest == Dest.HUNT) }
     // A game opened from its Home tile grows out of it and shrinks back into it; every other
     // way of getting to a screen, and every other way home, stays an instant switch.
     val tiles = remember { TileBounds() }
@@ -429,10 +451,14 @@ fun PipPopApp(
                                     onOpenPage = { storeGame = it },
                                     onOpen = play,
                                     roomSeats = room?.takeIf { roomPick != null }?.let { it.present.size + 1 }, roomGame = room?.game,
+                                    newGames = ProfileStore.NEW_GAMES.filter { ProfileStore.isNew(it, profile) }.toSet(),
                                 )
                             } else {
+                                // Seeing the page clears "New"; the page keeps showing it as it was when opened.
+                                val wasNew = remember(page) { ProfileStore.isNew(page, profile) }
+                                LaunchedEffect(page) { app.markGameSeen(page) }
                                 GamePageScreen(
-                                    kind = page, onShelf = page in profile.shelf, onBack = { storeGame = null },
+                                    kind = page, onShelf = page in profile.shelf, onBack = { storeGame = null }, isNew = wasNew,
                                     onAdd = { app.addToShelf(page); say(onShelfToast(page)) },
                                     onRemove = {
                                         val place = profile.shelf.indexOf(page)
@@ -462,6 +488,8 @@ fun PipPopApp(
                         inRoomGame && room != null && room.game == GameKind.HOCKEY -> HockeyScreen(battleState, battle, onLeave = requestLeave)
                         inRoomGame && room != null && room.game == GameKind.NUMBERS -> NumberCrossScreen(battleState, battle, onLeave = requestLeave)
                         inRoomGame && room != null && room.game == GameKind.DOMINOES -> DominoesGameScreen(battleState, battle, onLeave = requestLeave)
+                        inRoomGame && room != null && room.game == GameKind.LADDER -> LadderGameScreen(battleState, battle, onLeave = requestLeave)
+                        inRoomGame && room != null && room.game == GameKind.HUNT -> HuntGameScreen(battleState, battle, onLeave = requestLeave)
                         inRoomGame && room != null && room.game.turnBased -> TurnGameScreen(battleState, battle, onLeave = requestLeave)
                         inRoomGame && room != null && room.game == GameKind.WORDS -> WordRaceScreen(battleState, battle, onLeave = requestLeave)
                         inRoomGame && room != null && room.game == GameKind.DRAW -> DrawGuessScreen(battleState, battle, onLeave = requestLeave)
@@ -475,6 +503,7 @@ fun PipPopApp(
                         dest == Dest.DOMINOES -> SoloDominoesScreen(dominoesState, dominoes, onHome = goHome)
                         dest == Dest.NUMBERS -> SoloNumbersScreen(numbersState, numbers, onHome = goHome)
                         dest == Dest.HOCKEY -> SoloHockeyScreen(hockeyState, hockey, onHome = goHome)
+                        dest == Dest.HOCKEY2 -> TwoHockeyScreen(twoHockeyState, twoHockey, onHome = goHome)
                         dest == Dest.CLASH -> SoloClashScreen(clashState, clash, onHome = goHome)
                         dest == Dest.LUDO -> SoloLudoScreen(ludoState, ludo, onHome = goHome)
                         dest == Dest.GRID -> SoloGridScreen(gridState, grid, onHome = goHome)
@@ -484,6 +513,8 @@ fun PipPopApp(
                         dest == Dest.BINGO -> SoloBingoScreen(bingoState, bingo, onHome = goHome)
                         dest == Dest.GOLF -> SoloGolfScreen(golfState, golf, onHome = goHome)
                         dest == Dest.BLOCKS -> SoloBlocksScreen(blocksState, blocks, onHome = goHome)
+                        dest == Dest.LADDER -> SoloLadderScreen(ladderState, ladder, onHome = goHome)
+                        dest == Dest.HUNT -> SoloHuntScreen(huntState, hunt, onHome = goHome)
                         dest == Dest.SOLO -> SoloScreen(soloState, solo, onHome = goHome)
                         dest == Dest.PROFILE -> ProfileScreen(
                             profile, battleState.busy, app, battle, updateState,
@@ -502,6 +533,11 @@ fun PipPopApp(
                             },
                             onProfile = { dest = Dest.PROFILE },
                             onSoloSetup = app::setSoloSetup,
+                            onTwoOnPhone = { game ->
+                                app.noteGamePlayed(game)
+                                twoHockey.start()
+                                go(Dest.HOCKEY2)
+                            },
                             soloUnfinished = unfinished,
                             // Back to a game that was left unfinished: nothing starts.
                             onContinueSolo = { game -> go(soloDest(game)) },
@@ -529,6 +565,8 @@ fun PipPopApp(
                                     GameKind.BINGO -> bingo.startWith(setup)
                                     GameKind.GOLF -> golf.startWith(setup)
                                     GameKind.BLOCKS -> blocks.startWith(setup)
+                                    GameKind.LADDER -> ladder.startWith(setup)
+                                    GameKind.HUNT -> hunt.startWith(setup)
                                     GameKind.DRAW -> Unit
                                 }
                                 go(soloDest(game))
