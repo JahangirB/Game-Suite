@@ -122,7 +122,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
 
     GameFrame(
         title = "Sudoku",
-        subtitle = "Game ${room.round} · ${room.difficulty?.label.orEmpty()}" + (if (board.shape.big) " · ${board.shape.label}" else "") + (if (together) " · Together" else "") + if (state.reconnecting) " · reconnecting…" else "",
+        subtitle = "Game ${room.round} · ${room.difficulty?.label.orEmpty()}" + (if (board.shape.phoneMade) " · ${board.shape.label}" else "") + (if (together) " · Together" else "") + if (state.reconnecting) " · reconnecting…" else "",
         players = players,
         glow = GameKind.SUDOKU.color,
         menu = battleMenu(room.game, onRules = { showRules = true }, onLeave = onLeave),
@@ -137,7 +137,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(style = Digits, text = formatDuration(elapsedMs(room, phase, now, startAt)), color = p.text, fontSize = TextSize.Title, fontFamily = DisplayFont, fontWeight = FontWeight.Bold)
-                val fullLives = if (board.shape.big) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES
+                val fullLives = if (board.shape.joined) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES
                 if (together) Lives(coop?.lives ?: fullLives, coop?.maxLives ?: fullLives, flash != null)
             }
         },
@@ -157,7 +157,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
                     .associate { (i, cell) -> cell to CoopInk[(i + 1).coerceAtMost(CoopInk.lastIndex)] }
                 val byOther = { i: Int -> coop?.by?.getOrNull(i)?.let { it in '1'..'3' } == true }
                 val shown = if (showSolution) room.solution?.let(board.shape::parse) else null
-                if (board.shape.big) {
+                if (board.shape.joined) {
                     // Joined grids: the whole board, to pinch or double-tap into.
                     BigSudokuGrid(
                         board = board, errors = conflicts, selected = state.selected, hidden = phase == RoomStatus.COUNTDOWN,
@@ -269,7 +269,7 @@ fun SudokuModeCard(room: RoomState, busy: Boolean, onPick: (Boolean) -> Unit, on
         if (room.setsOptions) ShapePicker(room.sudokuShape, enabled = !busy, onPick = onShape)
         else Text("${room.sudokuShape.label}, picked by whoever opened the game.", color = p.muted, fontSize = TextSize.Body)
         Text(
-            if (room.sudokuShape.big) "${room.sudokuShape.grids.size} grids joined: the gold boxes are shared, so a digit there counts in each grid. Pinch or double-tap to zoom."
+            if (room.sudokuShape.joined) "${room.sudokuShape.grids.size} grids joined: the gold boxes are shared, so a digit there counts in each grid. Pinch or double-tap to zoom."
             else "One 9 × 9 grid.",
             color = p.muted, fontSize = TextSize.Label,
         )
@@ -277,7 +277,7 @@ fun SudokuModeCard(room: RoomState, busy: Boolean, onPick: (Boolean) -> Unit, on
     OptionsCard(room, "Mode", busy) { enabled ->
         OptionRow(
             "Mode", listOf(false to "Race", true to "Together"), room.sudokuTogether, onPick, enabled = enabled,
-            note = if (room.sudokuTogether) "One board for the team: anyone fills any square. Your digits are blue, your partner's pink, and a ring shows where each of you is. A wrong digit costs one of the team's lives (${if (room.sudokuShape.big) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES}): fill the board and you all win."
+            note = if (room.sudokuTogether) "One board for the team: anyone fills any square. Your digits are blue, your partner's pink, and a ring shows where each of you is. A wrong digit costs one of the team's lives (${if (room.sudokuShape.joined) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES}): fill the board and you all win."
             else "The same puzzle on every phone: the first to solve it wins.",
         )
     }

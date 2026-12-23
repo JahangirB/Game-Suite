@@ -237,7 +237,7 @@ internal class UnitSweep(val unit: IntArray) {
 }
 
 /**
- * The gold sweeps playing on [board]: one for each row, column or box ([com.pippop.game.SudokuShape.units])
+ * The gold sweeps playing on [board]: one for each row, column or box ([com.pippop.game.SudokuRules.units])
  * that has just been filled with no square in [errors], and only when [celebrate]. Units already
  * full when the board first shows, or when a new puzzle starts, don't sweep; with motion
  * reduced nothing does.
@@ -255,7 +255,7 @@ internal fun rememberUnitSweeps(board: BoardState, errors: Set<Int>, celebrate: 
         board.cells.indices.filter { before.getOrNull(it) != board.cells[it] }
     }
     val scope = rememberCoroutineScope()
-    val units = board.shape.units
+    val units = board.rules.units
     // A new puzzle (new givens) starts afresh: what is full then is where it began.
     val sweeps = remember(board.givens, celebrate) { mutableStateListOf<UnitSweep>() }
     val seen = remember(board.givens, celebrate) { arrayOf<Set<Int>?>(null) }

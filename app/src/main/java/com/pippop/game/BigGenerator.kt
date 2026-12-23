@@ -3,7 +3,7 @@ package com.pippop.game
 import kotlin.random.Random
 
 /**
- * Puzzles for boards of joined grids ([SudokuShape]), with exactly one solution over the whole
+ * Puzzles for the phone-made layouts ([SudokuShape]), with exactly one solution over the whole
  * board. Made on the phone that opens the game (and for solo), as Number Cross puzzles are.
  */
 object BigGenerator {
@@ -40,7 +40,8 @@ object BigGenerator {
 
     private class Solver(val shape: SudokuShape) {
         val grid = IntArray(shape.cells)
-        private val used = IntArray(shape.units.size)
+        private val rules = shape.rules()
+        private val used = IntArray(rules.units.size)
         private val open = (0 until shape.cells).filter { shape.onBoard(it) }.toIntArray()
         private var steps = 0
 
@@ -51,18 +52,18 @@ object BigGenerator {
 
         fun set(i: Int, d: Int) {
             grid[i] = d
-            for (u in shape.unitsOf[i]) used[u] = used[u] or (1 shl d)
+            for (u in rules.unitsOf[i]) used[u] = used[u] or (1 shl d)
         }
 
         fun unset(i: Int) {
             val bit = (1 shl grid[i]).inv()
-            for (u in shape.unitsOf[i]) used[u] = used[u] and bit
+            for (u in rules.unitsOf[i]) used[u] = used[u] and bit
             grid[i] = 0
         }
 
         private fun candidates(i: Int): Int {
             var u = 0
-            for (k in shape.unitsOf[i]) u = u or used[k]
+            for (k in rules.unitsOf[i]) u = u or used[k]
             return ALL and u.inv()
         }
 

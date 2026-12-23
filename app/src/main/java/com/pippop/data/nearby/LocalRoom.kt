@@ -177,7 +177,7 @@ class LocalRoom(
     var sudokuLevel = Difficulty.MEDIUM
         private set
     private var roundShape = com.pippop.game.SudokuShape.CLASSIC
-    /** A big board's puzzle from the opener's phone: shape, level, puzzle, solution. */
+    /** A phone-made puzzle from the opener's phone: shape, level, puzzle, solution. */
     private var nextBig: NextBig? = null
     private class NextBig(val shape: com.pippop.game.SudokuShape, val level: Difficulty, val puzzle: String, val solution: String)
     private var coop: Coop? = null
@@ -282,7 +282,7 @@ class LocalRoom(
     }
 
     /**
-     * Ready for a level (or not). On a board of joined grids the opener's Ready carries [big]
+     * Ready for a level (or not). On any layout but Classic the opener's Ready carries [big]
      * (puzzle to solution) for their level, made on their phone, and the round waits for it.
      */
     fun setReady(role: String, ready: Boolean, level: Difficulty?, now: Long, big: Pair<String, String>? = null) {
@@ -301,7 +301,7 @@ class LocalRoom(
             }
             // Where the opener picks, everyone's Ready is for the opener's level, whatever they tapped.
             val chosen = (if (opener) sudokuLevel else level) ?: throw ApiException("Choose a difficulty level.")
-            if (sudokuShape.big) {
+            if (sudokuShape.phoneMade) {
                 present().firstOrNull { !player(it).bigSudoku }?.let { throw ApiException("${player(it).name} needs the latest Pip & Pop for big boards.") }
                 if (role == openedBy) {
                     val (p, s) = big ?: throw ApiException("Update Pip & Pop to play big boards.")
@@ -313,7 +313,7 @@ class LocalRoom(
             me.difficulty = chosen
         }
         val levels = if (opener) setOf(sudokuLevel) else present().map { player(it).difficulty }.toSet()
-        val puzzleIn = !sudokuShape.big || nextBig?.let { it.shape == sudokuShape && it.level == levels.firstOrNull() } == true
+        val puzzleIn = !sudokuShape.phoneMade || nextBig?.let { it.shape == sudokuShape && it.level == levels.firstOrNull() } == true
         if (allReady() && levels.size == 1 && puzzleIn) startRound(now)
         version++
     }
@@ -333,13 +333,13 @@ class LocalRoom(
     private fun startRound(now: Long) {
         val level = if (openerMode()) sudokuLevel else host.difficulty!!
         val made = nextBig
-        val generated = if (sudokuShape.big && made != null) Generator.Result(made.puzzle, made.solution) else generate(level.holes)
-        roundShape = if (made != null && sudokuShape.big) made.shape else com.pippop.game.SudokuShape.CLASSIC
+        val generated = if (sudokuShape.phoneMade && made != null) Generator.Result(made.puzzle, made.solution) else generate(level.holes)
+        roundShape = if (made != null && sudokuShape.phoneMade) made.shape else com.pippop.game.SudokuShape.CLASSIC
         nextBig = null
         difficulty = level
         puzzle = generated.puzzle
         solution = generated.solution
-        coop = if (sudokuTogether) Coop(generated.puzzle, ".".repeat(generated.puzzle.length), if (roundShape.big) COOP_LIVES_BIG else COOP_LIVES) else null
+        coop = if (sudokuTogether) Coop(generated.puzzle, ".".repeat(generated.puzzle.length), if (roundShape.joined) COOP_LIVES_BIG else COOP_LIVES) else null
         beginMatch(now + COUNTDOWN_MS) {
             it.board = generated.puzzle
             it.progress = 0
@@ -1344,7 +1344,7 @@ class LocalRoom(
         if (game == GameKind.SUDOKU && coop != null) return false
         if (board == player.board) return false
         val given = puzzle!!
-        if (if (roundShape.big) !roundShape.fits(board) else !Regex("[0-9]{81}").matches(board)) throw ApiException("Invalid board.")
+        if (if (roundShape.phoneMade) !roundShape.fits(board) else !Regex("[0-9]{81}").matches(board)) throw ApiException("Invalid board.")
         for (i in given.indices) {
             if (given[i] != '0' && board[i] != given[i]) throw ApiException("Invalid board: a given number was changed.")
         }

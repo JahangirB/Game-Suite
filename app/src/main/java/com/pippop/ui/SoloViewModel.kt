@@ -47,7 +47,7 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(generating = true) }
             val game = withContext(Dispatchers.Default) {
-                if (shape.big) SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty.holes))
+                if (shape.phoneMade) SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty.holes))
                 else SoloGame.new(difficulty, Generator.generate(difficulty.holes))
             }
             _state.update { it.copy(game = game, generating = false) }
@@ -84,11 +84,11 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
         val next = change(current)
         if (next === current) return
         _state.update { it.copy(game = next) }
-        // Best times are for one grid; a big board is a different race.
-        if (current.status == SoloStatus.PLAYING && next.status == SoloStatus.WON && !next.shape.big) {
+        // Best times are for Classic; every other layout is a different race.
+        if (current.status == SoloStatus.PLAYING && next.status == SoloStatus.WON && !next.shape.phoneMade) {
             SoloRecordStore.current?.record(GameKind.SUDOKU, next.difficulty.key, SoloMetric.TIME, next.elapsedMs)
         }
-        // Any other end (lost, or a big board) sets no record: drop the last game's.
+        // Any other end (lost, or not Classic) sets no record: drop the last game's.
         else if (next.status == SoloStatus.LOST || next.status == SoloStatus.WON) SoloRecordStore.current?.clearBroke()
         save(next)
     }

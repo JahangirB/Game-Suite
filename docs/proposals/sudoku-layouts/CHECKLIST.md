@@ -10,10 +10,10 @@ Tick a line in the same commit as the work. A line that is not done carries a no
 
 ## Steps
 
-- [ ] **Step 1. Layout rules** (stronger check)
-  - [ ] "Joined" and "made on the phone" are two questions; today's five layouts behave as before
-  - [ ] Heart, Butterfly, Ring, Fan, Smile; Diagonal, Windows, Rainbow, Jigsaw, Sums, Hidden word
-  - [ ] Clashes shown for every extra group, and for a full Sums group with the wrong total
+- [x] **Step 1. Layout rules** (stronger check)
+  - [x] "Joined" and "made on the phone" are two questions; today's five layouts behave as before
+  - [x] Heart, Butterfly, Ring, Fan, Smile; Diagonal, Windows, Rainbow, Jigsaw, Sums, Hidden word
+  - [x] Clashes shown for every extra group, and for a full Sums group with the wrong total
 - [ ] **Step 2. Puzzle makers** (stronger check)
   - [ ] 200 puzzles of each new layout over all levels, each with exactly one answer
   - [ ] Slowest puzzle noted here for each layout; none over 2 seconds

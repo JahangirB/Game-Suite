@@ -45,7 +45,7 @@ besides its numbers: its **marks**, one text.
 | Key | Name | Rule | Marks |
 |---|---|---|---|
 | `diagonal` | Diagonal | Both diagonals also hold 1 to 9. | none |
-| `windows` | Windows | Four 3 x 3 windows, starting at (1,1) (1,5) (5,1) (5,5), also hold 1 to 9. | none |
+| `windows` | Windows | Four windows also hold 1 to 9. (3 x 3 each, from (1,1) (1,5) (5,1) (5,5).) | none |
 | `rainbow` | Rainbow | The same place in every box is one colour. Each colour holds 1 to 9. | none |
 | `jigsaw` | Jigsaw | Nine odd-shaped pieces hold 1 to 9 instead of the boxes. | 81 digits, `0` to `8`: each square's piece |
 | `sums` | Sums | The numbers inside a dashed line add up to its total and never repeat. | 81 letters (`A`-`Z`, `a`-`z`): each square's group; then `:` and the totals with commas, in letter order |

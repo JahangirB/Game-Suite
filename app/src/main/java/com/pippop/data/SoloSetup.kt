@@ -65,7 +65,7 @@ object SoloSetups {
         GameKind.SUDOKU to SoloSpec(listOf(
             SoloField("level", "Level", DIFFICULTIES, "medium", note = { v -> Difficulty.entries.firstOrNull { it.key == v["level"] }?.tagline() }),
             SoloField("shape", "Board", SHAPES, "classic", note = { v ->
-                SudokuShape.offered.firstOrNull { it.key == v["shape"] }?.takeIf { it.big }?.let { "${it.grids.size} grids joined: saves as you go, ${com.pippop.game.SoloGame.BIG_MISTAKES} mistakes allowed." }
+                SudokuShape.offered.firstOrNull { it.key == v["shape"] }?.takeIf { it.joined }?.let { "${it.grids.size} grids joined: saves as you go, ${com.pippop.game.SoloGame.BIG_MISTAKES} mistakes allowed." }
             }),
         )),
         GameKind.CONNECT4 to SoloSpec(listOf(SoloField("level", "Level", EASY_MEDIUM_HARD, "medium"))),

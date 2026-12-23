@@ -19,7 +19,7 @@ data class SoloGame(
     /** One grid, or several joined: a big board allows more mistakes and hints. */
     val shape: SudokuShape = SudokuShape.CLASSIC,
 ) {
-    val maxMistakes get() = if (shape.big) BIG_MISTAKES else MAX_MISTAKES
+    val maxMistakes get() = if (shape.joined) BIG_MISTAKES else MAX_MISTAKES
 
     /** Filled cells whose digit differs from the solution. */
     val wrongCells: Set<Int>
@@ -88,7 +88,7 @@ data class SoloGame(
         const val BIG_MISTAKES = 5
         const val BIG_HINTS = 5
 
-        fun hintsFor(shape: SudokuShape) = if (shape.big) BIG_HINTS else MAX_HINTS
+        fun hintsFor(shape: SudokuShape) = if (shape.joined) BIG_HINTS else MAX_HINTS
 
         fun new(difficulty: Difficulty, generated: Generator.Result) = SoloGame(
             difficulty = difficulty,
@@ -141,7 +141,7 @@ object SoloSave {
             difficulty = Difficulty.entries.first { it.key == parts[1] },
             puzzle = puzzle,
             solution = shape.parse(parts[3]),
-            board = BoardState(cells, start.givens, notes, shape = shape),
+            board = BoardState(cells, start.givens, notes, rules = start.rules),
             mistakes = parts[7].toInt(),
             hintsLeft = parts[8].toInt(),
             elapsedMs = parts[6].toLong(),

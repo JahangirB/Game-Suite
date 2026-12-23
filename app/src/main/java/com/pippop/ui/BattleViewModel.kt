@@ -701,8 +701,8 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val cancel = room.me.ready && room.me.difficulty == level
         val me = if (cancel) room.me.copy(ready = false) else room.me.copy(ready = true, difficulty = level)
         val shape = room.sudokuShape
-        if (!cancel && room.game == GameKind.SUDOKU && shape.big && room.setsOptions) {
-            // A board of joined grids: this phone makes the puzzle (in a moment) and sends it with Ready.
+        if (!cancel && room.game == GameKind.SUDOKU && shape.phoneMade && room.setsOptions) {
+            // Any layout but Classic: this phone makes the puzzle (in a moment) and sends it with Ready.
             sendReady(room.copy(me = me)) { b, id ->
                 val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
                 b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
@@ -714,7 +714,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Sudoku where whoever opened the game picks ([RoomState.sudokuOpener]): the Ready button. Whoever
-     * opened it is ready for the level they chose (on a board of joined grids their phone makes the
+     * opened it is ready for the level they chose (on any layout but Classic their phone makes the
      * puzzle and sends it); everyone else is just ready.
      */
     fun readySudoku() {
@@ -723,7 +723,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val level = room.sudokuLevel ?: Difficulty.MEDIUM
         val shape = room.sudokuShape
         val shown = room.copy(me = room.me.copy(ready = ready, difficulty = if (ready && room.setsOptions) level else room.me.difficulty))
-        if (ready && room.setsOptions && shape.big) {
+        if (ready && room.setsOptions && shape.phoneMade) {
             sendReady(shown) { b, id ->
                 val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
                 b.readyBig(room.code, id, true, level, made.puzzle to made.solution)

@@ -86,7 +86,7 @@ fun SoloScreen(
     var menuPaused by remember { mutableStateOf(false) }
     GameFrame(
         title = "Sudoku",
-        subtitle = (if (game.shape.big) "${game.shape.label} · " else "") + "${game.difficulty.label} · Mistakes ${game.mistakes}/${game.maxMistakes}",
+        subtitle = (if (game.shape.phoneMade) "${game.shape.label} · " else "") + "${game.difficulty.label} · Mistakes ${game.mistakes}/${game.maxMistakes}",
         players = emptyList(),
         glow = GameKind.SUDOKU.color,
         // Solo Sudoku pauses while the menu is open.
@@ -140,7 +140,7 @@ fun SoloScreen(
         },
     ) {
         BoardArea(1f) { size -> Box(size, contentAlignment = Alignment.Center) {
-            if (game.shape.big) {
+            if (game.shape.joined) {
                 BigSudokuGrid(board = game.board, errors = errors, selected = game.selected, hidden = paused, solution = null, onSelect = vm::select, onLongPress = vm::fillNotes, celebrate = true)
             } else {
                 SudokuGrid(

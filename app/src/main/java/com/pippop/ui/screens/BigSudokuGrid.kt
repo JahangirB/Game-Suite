@@ -187,7 +187,7 @@ fun BigSudokuGrid(
                     !board.givens[i] && i in errors -> p.cellWrong
                     flash?.first == i && digit == 0 -> p.cellWrong
                     selectedDigit != null && digit == selectedDigit -> p.cellSelected
-                    selected != null && i in shape.peers[selected] -> p.cellPeer
+                    selected != null && i in board.rules.peers[selected] -> p.cellPeer
                     shape.shared(i) -> shared
                     else -> p.boardBackground
                 }
