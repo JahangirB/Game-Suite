@@ -64,9 +64,7 @@ object SoloSetups {
     private val SPECS: Map<GameKind, SoloSpec> = mapOf(
         GameKind.SUDOKU to SoloSpec(listOf(
             SoloField("level", "Level", DIFFICULTIES, "medium", note = { v -> Difficulty.entries.firstOrNull { it.key == v["level"] }?.tagline() }),
-            SoloField("shape", "Board", SHAPES, "classic", note = { v ->
-                SudokuShape.offered.firstOrNull { it.key == v["shape"] }?.takeIf { it.joined }?.let { "${it.grids.size} grids joined: saves as you go, ${com.pippop.game.SoloGame.BIG_MISTAKES} mistakes allowed." }
-            }),
+            SoloField("shape", "Layout", SHAPES, "classic"),
         )),
         GameKind.CONNECT4 to SoloSpec(listOf(SoloField("level", "Level", EASY_MEDIUM_HARD, "medium"))),
         GameKind.DOTS to SoloSpec(listOf(SoloField("board", "Board", DotsShape.ALL.map { SoloOption(it.key, DotsShape.label(it.key)) }, "4x4")), rowLabel = "Board"),

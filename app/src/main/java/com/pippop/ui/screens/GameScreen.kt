@@ -5,7 +5,6 @@ import com.pippop.ui.theme.TextSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.draw.alpha
 import com.pippop.data.Difficulty
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
@@ -45,14 +43,8 @@ import com.pippop.ui.theme.AppTheme
 import com.pippop.ui.theme.OpponentColor
 import kotlinx.coroutines.delay
 import com.pippop.game.SudokuShape
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.pippop.ui.theme.Shapes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -237,44 +229,11 @@ private fun Lives(lives: Int, max: Int, losing: Boolean) {
     }
 }
 
-/** The boards to pick from, as small pictures: one grid, or several joined. */
-@Composable
-fun ShapePicker(selected: SudokuShape, enabled: Boolean, onPick: (SudokuShape) -> Unit) {
-    val p = AppTheme.palette
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (shape in SudokuShape.offered) {
-            val on = shape == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(76.dp).clip(Shapes.M)
-                    .border(if (on) 2.5.dp else 1.5.dp, if (on) p.primary else p.hairline, Shapes.M)
-                    .background(if (on) p.cellSameDigit else p.card)
-                    .selectable(selected = on, enabled = enabled, role = Role.RadioButton) { onPick(shape) }
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                // Greyed as the choices of an OptionRow are: the chosen one stays as it is, the others fade.
-                val fade = if (enabled || on) 1f else 0.4f
-                ShapePreview(shape, Modifier.size(48.dp).alpha(fade))
-                Text(shape.label, modifier = Modifier.alpha(fade), color = p.text, fontSize = TextSize.Label, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center)
-            }
-        }
-    }
-}
-
 /** Sudoku: a race, or one grid for everyone. Whoever opened the game picks. */
 @Composable
 fun SudokuModeCard(room: RoomState, busy: Boolean, onPick: (Boolean) -> Unit, onShape: (SudokuShape) -> Unit = {}) {
     val p = AppTheme.palette
-    if (room.sudokuShapes) AppCard("Board") {
-        if (room.setsOptions) ShapePicker(room.sudokuShape, enabled = !busy, onPick = onShape)
-        else Text("${room.sudokuShape.label}, picked by whoever opened the game.", color = p.muted, fontSize = TextSize.Body)
-        Text(
-            if (room.sudokuShape.joined) "${room.sudokuShape.grids.size} grids joined: the gold boxes are shared, so a digit there counts in each grid. Pinch or double-tap to zoom."
-            else "One 9 × 9 grid.",
-            color = p.muted, fontSize = TextSize.Label,
-        )
-    }
+    if (room.sudokuShapes) LayoutButton(room.sudokuShape, room.sudokuChoices, onShape, canPick = room.setsOptions, enabled = !busy)
     OptionsCard(room, "Mode", busy) { enabled ->
         OptionRow(
             "Mode", listOf(false to "Race", true to "Together"), room.sudokuTogether, onPick, enabled = enabled,
@@ -305,7 +264,7 @@ fun SudokuOpenerCard(
         )
         OptionRow("Level", Difficulty.entries.map { it to it.label }, room.sudokuLevel ?: Difficulty.MEDIUM, onLevel, enabled = enabled, perRow = 3)
         if (room.sudokuShapes) {
-            ShapePicker(room.sudokuShape, enabled = enabled, onPick = onShape)
+            LayoutButton(room.sudokuShape, room.sudokuChoices, onShape, canPick = room.setsOptions, enabled = !busy)
         }
         if (room.setsOptions) {
             val others = room.present.map { it.name }

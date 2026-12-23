@@ -54,8 +54,8 @@ class SudokuLayoutsTest {
     }
 
     @Test
-    fun todaysFiveAreStillTheOnesOffered() {
-        assertEquals(listOf("classic", "twin", "stairs", "cross", "windmill"), SudokuShape.offered.map { it.key })
+    fun everyLayoutIsOfferedAndClassicIsAsBefore() {
+        assertEquals(SudokuShape.entries.toSet(), SudokuShape.offered.toSet())
         assertEquals("Unknown board shape.", SudokuShape.CLASSIC.check(classic.puzzle, classic.solution))
         assertEquals(20, SudokuShape.CLASSIC.rules().peers[40].size)
         // The one cached instance, and Classic clashes as it always did.

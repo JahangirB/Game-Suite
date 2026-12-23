@@ -28,10 +28,10 @@ Tick a line in the same commit as the work. A line that is not done carries a no
 - [x] **Step 4. Drawing the boards**
   - [x] Six twists in light and dark; numbers, notes and Sums totals never touch
   - [x] Every twist can be read without telling colours apart; contrast 4.5:1 on every tint
-- [ ] **Step 5. The Groups screen**
-  - [ ] One button in solo, the room and the in-game menu; it shows the last layout played
-  - [ ] Sixteen layouts in two groups, the rule and "Use ..." at the bottom; Back changes nothing
-  - [ ] Large text, small phone, light and dark
+- [x] **Step 5. The Groups screen**
+  - [x] One button in solo, the room and the in-game menu; it shows the last layout played
+  - [x] Sixteen layouts in two groups, the rule and "Use ..." at the bottom; Back changes nothing
+  - [x] Large text, small phone, light and dark
 - [ ] **Step 6. Solo**
   - [ ] Every layout starts, saves, continues after closing, and ends
   - [x] Games saved by today's app (versions 1 and 2) still open

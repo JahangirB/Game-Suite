@@ -97,9 +97,12 @@ enum class SudokuShape(val key: String, val label: String, val grids: List<Pair<
         fun from(key: String?) = entries.firstOrNull { it.key == key } ?: CLASSIC
 
         /**
-         * The shapes a game can be played on, the classic one first. The others have no pictures or
-         * puzzles yet; step 5 of docs/proposals/sudoku-layouts/PLAN.md opens the rest.
+         * The layouts a game can be played on, in the order "Choose a layout" shows them: the one
+         * grid ones (Classic first), then the joined grids from small to big.
          */
-        val offered = listOf(CLASSIC, TWIN, STAIRS, CROSS, WINDMILL)
+        val offered = listOf(
+            CLASSIC, DIAGONAL, WINDOWS, RAINBOW, JIGSAW, WORD, SUMS,
+            BUTTERFLY, TWIN, FAN, HEART, STAIRS, SMILE, RING, WINDMILL, CROSS,
+        )
     }
 }
