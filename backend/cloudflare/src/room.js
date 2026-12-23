@@ -109,6 +109,7 @@ export function createRoom(code, hostName, now, uuid, avatar = null, deviceId = 
   const open = GAMES.includes(game) ? game : 'sudoku';
   const host = newPlayer(hostName, avatar, now, uuid, deviceId, open);
   host.bigSudoku = knowsBigSudoku(games);
+  host.sudokuLayouts = knowsSudokuLayouts(games);
   host.sudokuOpener = knowsSudokuOpener(games);
   host.memoryPhotos = knowsMemoryPhotos(games);
   return {
@@ -120,12 +121,16 @@ export function createRoom(code, hostName, now, uuid, avatar = null, deviceId = 
 
 /** Whether an app that sent [games] (what it knows) can play Sudoku boards of joined grids. */
 const knowsBigSudoku = (games) => Array.isArray(games) && games.includes('sudoku-big');
+/** Whether an app that sent [games] knows the layouts added after the first four joined ones. */
+const knowsSudokuLayouts = (games) => Array.isArray(games) && games.includes('sudoku-layouts');
+/** The layouts every app with big boards ('sudoku-big') has; any other one needs 'sudoku-layouts'. */
+const BIG_SHAPES = ['twin', 'stairs', 'cross', 'windmill'];
 /** Whether an app that sent [games] understands a Sudoku room where the opener picks the level. */
 const knowsSudokuOpener = (games) => Array.isArray(games) && games.includes('sudoku-opener');
 /** Whether an app that sent [games] can show Memory Pairs cards with the players' own photos. */
 const knowsMemoryPhotos = (games) => Array.isArray(games) && games.includes('memory-photos');
 /** What this server can do, sent in every room state; an app shows a control only when its cap is here. */
-export const CAPS = ['sudoku-opener', 'lines', 'packs', 'faces', 'memory-photos'];
+export const CAPS = ['sudoku-opener', 'lines', 'packs', 'faces', 'memory-photos', 'sudoku-layouts'];
 
 /** The other player of a two-player game. */
 export function otherRole(role) {
@@ -188,6 +193,7 @@ export function joinRoom(room, name, playerId, now, uuid, avatar = null, deviceI
     if (id) room.players[known].deviceId = id;
     // The same player on an updated app.
     room.players[known].bigSudoku = knowsBigSudoku(games);
+    room.players[known].sudokuLayouts = knowsSudokuLayouts(games);
     room.players[known].sudokuOpener = knowsSudokuOpener(games);
     room.players[known].memoryPhotos = knowsMemoryPhotos(games);
     return known;
@@ -197,6 +203,7 @@ export function joinRoom(room, name, playerId, now, uuid, avatar = null, deviceI
   const mine = findDevice(room, deviceId);
   if (mine) {
     room.players[mine].bigSudoku = knowsBigSudoku(games);
+    room.players[mine].sudokuLayouts = knowsSudokuLayouts(games);
     room.players[mine].sudokuOpener = knowsSudokuOpener(games);
     room.players[mine].memoryPhotos = knowsMemoryPhotos(games);
     return mine;
@@ -210,6 +217,7 @@ export function joinRoom(room, name, playerId, now, uuid, avatar = null, deviceI
   if (room.status === 'started') throw new GameError('A game is being played. Join when it ends.', true, 'busy');
   room.players[seat] = newPlayer(name, avatar, now, uuid, deviceId, room.game);
   room.players[seat].bigSudoku = knowsBigSudoku(games);
+  room.players[seat].sudokuLayouts = knowsSudokuLayouts(games);
   room.players[seat].sudokuOpener = knowsSudokuOpener(games);
   room.players[seat].memoryPhotos = knowsMemoryPhotos(games);
   // Everyone gets ready again, so the newcomer is part of the next round.
@@ -245,9 +253,9 @@ function beginMatch(room, fields, reset = {}) {
 }
 
 /**
- * Ready for a level (or not ready). The round starts when everyone picks the same level. On a
- * board of joined grids the puzzle comes from the phone of whoever opened the game: their Ready
- * carries [big] ({ puzzle, solution }) for their level, and the round waits for it.
+ * Ready for a level (or not ready). The round starts when everyone picks the same level. On any
+ * board but Classic the puzzle comes from the phone of whoever opened the game: their Ready
+ * carries [big] ({ puzzle, solution, marks }) for their level, and the round waits for it.
  */
 export function setReady(room, role, ready, difficulty, now, generate = generatePuzzle, big = null) {
   checkCanReady(room);
@@ -272,13 +280,14 @@ export function setReady(room, role, ready, difficulty, now, generate = generate
     }
     if (!DIFFICULTY_HOLES[level]) throw new GameError('Choose a difficulty level.');
     if (shape !== 'classic') {
-      const behind = present(room).find((r) => !room.players[r].bigSudoku);
-      if (behind) throw new GameError(`${room.players[behind].name} needs the latest Pip & Pop for big boards.`);
+      const added = !BIG_SHAPES.includes(shape);
+      const behind = present(room).find((r) => !room.players[r][added ? 'sudokuLayouts' : 'bigSudoku']);
+      if (behind) throw new GameError(`${room.players[behind].name} needs the latest Pip & Pop for ${added ? 'this layout' : 'big boards'}.`);
       if (role === (room.openedBy || 'host')) {
         if (!big) throw new GameError('Update Pip & Pop to play big boards.');
-        const why = checkPuzzle(shape, big.puzzle, big.solution);
+        const why = checkPuzzle(shape, big.puzzle, big.solution, big.marks);
         if (why) throw new GameError(why);
-        room.nextBig = { shape, level, puzzle: big.puzzle, solution: big.solution };
+        room.nextBig = { shape, level, puzzle: big.puzzle, solution: big.solution, marks: big.marks || null };
       }
     }
     me.ready = true;
@@ -295,13 +304,13 @@ function startRound(room, now, generate) {
   // Everyone chose the same level; the host's choice stands for all (the opener's, where they pick).
   const difficulty = openerMode(room) ? openerLevel(room) : room.players.host.difficulty;
   const { shape, mode } = cleanSudokuOptions(room.options);
-  const { puzzle, solution } = shape === 'classic' ? generate(DIFFICULTY_HOLES[difficulty]) : room.nextBig;
+  const { puzzle, solution, marks = null } = shape === 'classic' ? generate(DIFFICULTY_HOLES[difficulty]) : room.nextBig;
   room.nextBig = null;
-  const lives = shape === 'classic' ? COOP_LIVES : COOP_LIVES_BIG;
+  const lives = SHAPES[shape].length > 1 ? COOP_LIVES_BIG : COOP_LIVES;
   const coop = mode === 'together'
     ? { board: puzzle, by: '.'.repeat(puzzle.length), lives, maxLives: lives, miss: null, missSeq: 0, cursors: {}, result: null }
     : null;
-  beginMatch(room, { difficulty, puzzle, solution, shape, startAt: now + COUNTDOWN_MS, coop }, { board: puzzle, progress: 0, placed: 0 });
+  beginMatch(room, { difficulty, puzzle, solution, shape, marks, startAt: now + COUNTDOWN_MS, coop }, { board: puzzle, progress: 0, placed: 0 });
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1416,7 +1425,7 @@ export function openGame(room, role, game, now) {
       ...newPlayer(p.name, p.avatar, now, () => p.id, p.deviceId, at),
       emoji: p.emoji, emojiAt: p.emojiAt, connected: p.connected, awaySince: p.awaySince,
       // What their app understands goes with them to the new game.
-      bigSudoku: p.bigSudoku, sudokuOpener: p.sudokuOpener, memoryPhotos: p.memoryPhotos,
+      bigSudoku: p.bigSudoku, sudokuLayouts: p.sudokuLayouts, sudokuOpener: p.sudokuOpener, memoryPhotos: p.memoryPhotos,
       // Their photo stays in storage under the same id (faces.js).
       photoId: p.photoId ?? null, faceAt: p.faceAt ?? null,
     };
@@ -1739,6 +1748,8 @@ export function view(room, role, now) {
     round: room.round,
     startAt: room.startAt,
     puzzle: showPuzzle ? room.puzzle : null,
+    // Sudoku: what a Jigsaw, Sums or Hidden word puzzle carries besides its numbers.
+    marks: showPuzzle ? room.marks ?? null : null,
     solution: status === 'finished' ? room.solution : null,
     winner: coopResult(room) ? (coopResult(room) === 'won' && room.inMatch?.includes(role) ? 'me' : 'opponent') : room.winner ? (wonWith(room, role) ? 'me' : 'opponent') : null,
     winnerName: coopResult(room) === 'won' ? (room.inMatch || []).filter((r) => room.players[r]).map((r) => room.players[r].name).join(' & ') : room.winner ? winnerNames(room) : null,

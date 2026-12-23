@@ -5,8 +5,8 @@ Tick a line in the same commit as the work. A line that is not done carries a no
 ## Before building
 
 - [x] The owner has chosen the layouts and the arrangement (Groups)
-- [ ] The owner has said to start building
-- [ ] The owner has accepted or changed the choices in PLAN.md section 8
+- [x] The owner has said to start building (23 December 2026)
+- [x] The owner has accepted the choices in PLAN.md section 8 as they are
 
 ## Steps
 
@@ -17,9 +17,10 @@ Tick a line in the same commit as the work. A line that is not done carries a no
 - [ ] **Step 2. Puzzle makers** (stronger check)
   - [ ] 200 puzzles of each new layout over all levels, each with exactly one answer
   - [ ] Slowest puzzle noted here for each layout; none over 2 seconds
-  - [ ] Word list: 150 or more, nine different letters, everyday words, read by hand
+  - [x] Word list: 150 or more, nine different letters, everyday words, read by hand (208, picked by hand, so no script)
 - [ ] **Step 3. Rooms** (stronger check)
   - [ ] Cloudflare and nearby refuse the same bad puzzles and accept the same good ones
+  - [x] Cloudflare half: token, `caps`, marks, checks, lives (305 tests, 44 shared cases)
   - [ ] An older app in the room gets a clear message; an older server isn't offered new layouts
   - [ ] Hidden word's answer is in no message before the end
 - [ ] **Step 4. Drawing the boards**

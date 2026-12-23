@@ -5,6 +5,8 @@
 //   answers.txt    the common words (Word Race secret words)
 //   grid.txt       the Letter Grid words (more 6 letter words for the ladder)
 //   blocklist.txt  words kept out of both new games (written by hand, one per line)
+//   isograms.txt   Sudoku's Hidden word layout: everyday nine letter words with no repeated letter, picked
+//                  by hand from SCOWL (size 35 and below). This script doesn't touch it.
 //   hunt.txt       Word Hunt categories written by hand (every grid draws from all of them mixed): "Name|WORD WORD ..."
 // Writes:
 //   ladder.txt     the common 4, 5 and 6 letter words, UPPERCASE, minus the blocklist

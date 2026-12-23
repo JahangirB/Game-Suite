@@ -4,7 +4,7 @@ The owner chose eleven layouts and one way to arrange them from the two layout c
 Butterfly, Ring, Fan, Smile** (joined grids), **Diagonal, Windows, Rainbow, Jigsaw, Sums, Hidden
 word** (one grid with a twist), arranged in **Groups**. With today's five that makes sixteen.
 
-**Nothing here is built until the owner says to start.**
+The owner said to start on 23 December 2026, with the choices in section 8 as they are.
 
 ## 1. Rules
 
