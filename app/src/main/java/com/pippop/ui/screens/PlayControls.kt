@@ -102,15 +102,17 @@ private fun Tool(
 /**
  * The digits 1-9 under the board, each with what's left: [remaining] gives how many of each digit
  * are still missing, shown as dots (or the number, past nine). A digit that's all placed turns
- * pale green with a tick and can't be pressed.
+ * pale green with a tick and can't be pressed. Hidden word shows its [letters] instead, the first
+ * standing for 1.
  */
 @Composable
-fun NumberPad(remaining: (Int) -> Int, enabled: Boolean, onDigit: (Int) -> Unit) {
+fun NumberPad(remaining: (Int) -> Int, enabled: Boolean, onDigit: (Int) -> Unit, letters: String? = null) {
     val p = AppTheme.palette
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (digit in 1..9) {
             val left = remaining(digit)
             val done = left <= 0
+            val symbol = letters?.get(digit - 1)?.toString() ?: digit.toString()
             Box(Modifier.weight(1f).height(60.dp).padding(bottom = 3.dp)) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -122,7 +124,7 @@ fun NumberPad(remaining: (Int) -> Int, enabled: Boolean, onDigit: (Int) -> Unit)
                         .clip(Shapes.S)
                         .background(if (done) lerp(p.card, p.good, 0.18f) else p.card)
                         .border(2.dp, if (done) p.good.copy(alpha = 0.5f) else p.ink, Shapes.S)
-                        .semantics { contentDescription = if (done) "$digit, all placed" else "$digit, $left left" }
+                        .semantics { contentDescription = if (done) "$symbol, all placed" else "$symbol, $left left" }
                         .clickable(
                             enabled = enabled && !done,
                             interactionSource = remember { MutableInteractionSource() },
@@ -135,7 +137,7 @@ fun NumberPad(remaining: (Int) -> Int, enabled: Boolean, onDigit: (Int) -> Unit)
                         else -> p.text.copy(alpha = 0.4f)
                     }
                     Text(
-                        digit.toString(),
+                        symbol,
                         fontSize = TextSize.DisplayM,
                         fontWeight = FontWeight.Bold,
                         color = ink,

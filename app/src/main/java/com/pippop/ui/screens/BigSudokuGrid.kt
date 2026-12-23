@@ -249,12 +249,13 @@ fun BigSudokuGrid(
     }
 }
 
-/** A small picture of [shape]: its grids, with the shared boxes gold. */
+/** A small picture of [shape]: its grids, with the shared boxes gold; a twist shows its rule. */
 @Composable
 fun ShapePreview(shape: com.pippop.game.SudokuShape, modifier: Modifier = Modifier) {
     val p = AppTheme.palette
     val shared = lerp(p.boardBackground, Pieces.Yellow, 0.45f)
     Canvas(modifier.aspectRatio(1f)) {
+        if (shape.phoneMade && !shape.joined) return@Canvas twistPreview(shape, p)
         val n = shape.size
         val c = size.width / n
         for (r in 0 until n step 3) for (col in 0 until n step 3) {

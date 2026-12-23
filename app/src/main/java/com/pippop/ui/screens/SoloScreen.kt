@@ -177,6 +177,7 @@ fun SoloScreen(
             remaining = remainingDigits(game.board, errors),
             enabled = playing && game.selected != null,
             onDigit = vm::enter,
+            letters = game.board.rules.letters,
         )
     }
 }

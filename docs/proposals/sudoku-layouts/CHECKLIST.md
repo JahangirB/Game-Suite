@@ -25,9 +25,9 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] Cloudflare half: token, `caps`, marks, checks, lives (305 tests, 44 shared cases)
   - [ ] An older app in the room gets a clear message; an older server isn't offered new layouts
   - [ ] Hidden word's answer is in no message before the end
-- [ ] **Step 4. Drawing the boards**
-  - [ ] Six twists in light and dark; numbers, notes and Sums totals never touch
-  - [ ] Every twist can be read without telling colours apart; contrast 4.5:1 on every tint
+- [x] **Step 4. Drawing the boards**
+  - [x] Six twists in light and dark; numbers, notes and Sums totals never touch
+  - [x] Every twist can be read without telling colours apart; contrast 4.5:1 on every tint
 - [ ] **Step 5. The Groups screen**
   - [ ] One button in solo, the room and the in-game menu; it shows the last layout played
   - [ ] Sixteen layouts in two groups, the rule and "Use ..." at the bottom; Back changes nothing

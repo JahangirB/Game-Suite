@@ -199,6 +199,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
             remaining = remainingDigits(board, conflicts),
             enabled = playing && state.selected != null,
             onDigit = vm::enterDigit,
+            letters = board.rules.letters,
         )
     }
 }
