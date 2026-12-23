@@ -22,7 +22,6 @@ data class MonthEnd(
         /**
          * The most recent month before [now]'s own that has games against the partner you play most,
          * or null when there is none yet. Months are in [zone] (the phone's), as the Scoreboard's are.
-         * Made-up sample games count, so the preview's test tools can show it.
          */
         fun latest(records: List<MatchRecord>, now: Long, zone: ZoneId = ZoneId.systemDefault()): MonthEnd? {
             val board = Scoreboard.of(records, now, zone)

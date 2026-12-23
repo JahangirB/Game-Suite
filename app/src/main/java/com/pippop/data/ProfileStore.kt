@@ -306,22 +306,6 @@ class ProfileStore private constructor(private val prefs: SharedPreferences, pri
         _profile.update { it.copy(lines = kept) }
     }
 
-    /** Drops only the recent games that match [entries] exactly (game and time); a later real play of the same game stays. */
-    fun removeRecent(entries: Collection<RecentGame>) {
-        if (entries.isEmpty()) return
-        val recent = _profile.value.recentGames.filter { it !in entries }
-        prefs.edit { putString(KEY_RECENT, recent.joinToString(",") { "${it.game.key}:${it.at}" }) }
-        _profile.update { it.copy(recentGames = recent) }
-    }
-
-    /** The preview's sample recent games, as [setSampleRecent] saved them. */
-    fun sampleRecent(): List<RecentGame> = recentOf(prefs.getString(KEY_SAMPLE_RECENT, null))
-
-    /** Remembers which recent games the preview's Fill added (none: forgets). Preview only. */
-    fun setSampleRecent(entries: List<RecentGame>) {
-        prefs.edit { if (entries.isEmpty()) remove(KEY_SAMPLE_RECENT) else putString(KEY_SAMPLE_RECENT, entries.joinToString(",") { "${it.game.key}:${it.at}" }) }
-    }
-
     /** An invitation went out or came in: from now on the home offers to turn on notifications. */
     fun notificationsNeeded() {
         if (_profile.value.notificationsDue) return
@@ -567,8 +551,6 @@ class ProfileStore private constructor(private val prefs: SharedPreferences, pri
         private const val KEY_RECENT_REACTIONS = "recent_reactions"
         /** The player's six lines, one per line of text. */
         private const val KEY_LINES = "chat_lines"
-        /** Preview app only: the recent games its Fill added, so Clear takes out just those. */
-        private const val KEY_SAMPLE_RECENT = "preview_sample_recent"
         /** The last month whose trophy moment was shown, as "2026-10". */
         private const val KEY_CUP_SHOWN = "cup_shown_month"
         /** A game's last solo setup is kept under this and the game's key. */

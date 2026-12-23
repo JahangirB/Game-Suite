@@ -43,7 +43,7 @@ object Records {
     fun againstPartner(earlier: List<MatchRecord>, result: MatchRecord): BrokenRecord? {
         if (!result.won(MatchRecord.ME) || result.others.isEmpty()) return null
         val group = result.others.toSet()
-        // Made-up games from the preview's test tools never count against real ones.
+        // Made-up games never count against real ones.
         val wins = earlier.filter { !it.sample && it.game == result.game && it.others.toSet() == group && it.won(MatchRecord.ME) }
         val game = result.game
         // Quickest: fewest where the game counts fewest, else the clock (the story sheet's rule).

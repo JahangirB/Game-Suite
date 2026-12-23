@@ -9,6 +9,9 @@ find words hidden in a big grid).
 1. **Nothing reaches the live branch** (`ccr-d293cbfe-amy86v`) until the owner writes the code word
    (`lubudum`, as before). All work goes to `between-the-boards`; check `git branch --show-current`
    before every push. Every push there becomes the preview app.
+   *Retired on 23 December 2026: the owner withdrew the code word `lubudum`, so it no longer
+   releases anything, and the preview app is gone. The live branch now changes only when the owner
+   approves that release.*
 2. **Servers are never deployed from here.** A new game on the Cloudflare server is additive: a new
    game type that older apps never ask for. The owner deploys it. Nearby and solo work without it.
 3. **Stored data is migrated, never dropped.** The shelf and the Store keep working for phones that

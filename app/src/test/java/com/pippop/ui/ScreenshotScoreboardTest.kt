@@ -19,7 +19,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
-/** The scoreboard with the preview app's sample games: this month, all time, a game's story, solo, and nothing yet. */
+/** The scoreboard with made-up sample games: this month, all time, a game's story, solo, and nothing yet. */
 class ScreenshotScoreboardTest : ScreenshotBase() {
     private val utc = ZoneOffset.UTC
     // 18 days left in November.

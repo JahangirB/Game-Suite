@@ -233,11 +233,4 @@ class RecordsTest {
             assertEquals(GameFacts(), GameFacts.of(room(why).copy(turns = turns)))
         }
     }
-
-    @Test fun aMadeUpBestIsNotBeaten() {
-        val s = store()
-        s.addSamples(mapOf(SoloKey(GameKind.SLIDE, "easy", SoloMetric.TIME) to SoloRecord(50_000, 1, 3)))
-        s.record(GameKind.SLIDE, "easy", SoloMetric.TIME, 40_000)
-        assertNull(s.broke.value)
-    }
 }

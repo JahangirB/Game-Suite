@@ -68,8 +68,8 @@ data class SoloKey(val game: GameKind, val level: String, val metric: SoloMetric
 /**
  * The best result so far ([best], null until a game has one to count), [at] when it was set
  * (epoch milliseconds; 0 when not known, as for a best kept before this store), how many games
- * were [played], and for a run metric the [run] now. [sample] marks a made-up record from the
- * preview's test tools.
+ * were [played], and for a run metric the [run] now. [sample] marks a made-up record,
+ * which only the tests make; it stays in the saved format.
  */
 data class SoloRecord(val best: Long?, val at: Long, val played: Int, val run: Int = 0, val sample: Boolean = false) {
     fun toJson(): JSONObject = JSONObject().put("at", at).put("n", played).apply {
@@ -208,23 +208,6 @@ class SoloRecordStore internal constructor(private val file: File) {
             _records.value = all
             save(all)
         }
-    }
-
-    /** Puts made-up records in, except where a real one is. */
-    @Synchronized
-    fun addSamples(samples: Map<SoloKey, SoloRecord>) {
-        val all = _records.value + samples.filter { (k, _) -> get(k, real = true) == null }.mapValues { it.value.copy(sample = true) }
-        _records.value = all
-        save(all)
-    }
-
-    /** Takes out the made-up records of the preview's test tools; real ones stay as they are. */
-    @Synchronized
-    fun removeSamples() {
-        val all = _records.value.filterValues { !it.sample }
-        if (all.size == _records.value.size) return
-        _records.value = all
-        save(all)
     }
 
     companion object {

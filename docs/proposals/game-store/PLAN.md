@@ -9,6 +9,9 @@ partner's pick you don't have, and the profile with a photo.
 1. **Nothing reaches the live branch** (`ccr-d293cbfe-amy86v`) until the owner writes the code word
    from the Between the Boards plan (section 8 there). All work goes to `between-the-boards`; check
    `git branch --show-current` before every push. Every push there becomes the preview app.
+   *Retired on 23 December 2026: the owner withdrew the code word `lubudum`, so it no longer
+   releases anything, and the preview app is gone. The live branch now changes only when the owner
+   approves that release.*
 2. **Servers are never deployed from here.** Any server change keeps today's app working (additive
    only), the same rule in Apps Script, Cloudflare and Nearby, with tests in each.
 3. **Stored data is migrated, never dropped.** A renamed or replaced setting is read once from the

@@ -480,7 +480,7 @@ signed with the same key as the installed app, and it never installs without you
 confirmation. The offer is never shown during a battle. The updater compares the build number (Android's
 `versionCode`, the CI run number), not the version name, so the name can be anything.
 The version people see is set in `app/version.properties` (`versionName=1.1.000`); change that
-one line to release a new version. A preview shows it as `1.1.000-preview.N`.
+one line to release a new version.
 Builds older than the updater (anything installed before it existed) need one manual download.
 
 ## Make your own copy
@@ -570,29 +570,10 @@ RUN_WORKER_TESTS=1 npm test                  # + a full battle against `wrangler
 npx wrangler dev                             # run the Cloudflare server locally
 ./gradlew testDebugUnitTest                  # Kotlin unit tests
 ./gradlew assembleDebug                      # build the APK
-./gradlew assemblePreview                    # build the preview app
 python3 scripts/test_make_stickers.py        # sticker files
 ```
 
-### The preview app
-
-**Pip & Pop Preview** is the same code built as the `preview` build type. It installs next to the
-real app, with its own name, icon colour, games and scores, so trying new work never touches your
-real data. It has no Firebase, so invitations are off, and it plays nearby only with other
-previews. Online it uses whatever server link you type in. Both players need it for anything two
-phones share.
-
-Install `PipPopPreview.apk` from the `preview` pre-release, which CI builds and publishes from the work
-branch (a branch whose name starts with `between-the-boards`; see the `preview` job in
-`.github/workflows/build.yml`). It is a pre-release, so installed copies of the real app never
-see it. The `preview` job signs with the same `SIGNING_KEYSTORE_BASE64` secret as the real build
-(see *Make your own copy*), so the preview can update over an earlier preview; it needs no Firebase
-secret. Build it yourself with `./gradlew assemblePreview`. In the preview, the profile's
-**Preview app** card has test tools, such as sample games for the scoreboard.
-
-Sticker packs come from the `stickers/` folder of the branch the preview was built from (the real
-app reads your default branch), so a new sticker can be tried before it is merged. How to add one
-is in [stickers/README.md](stickers/README.md).
+How to add a sticker pack is in [stickers/README.md](stickers/README.md).
 
 Sound effects: the planned sounds for every game, and how to source and wire them, are in
 [docs/SFX.md](docs/SFX.md).
