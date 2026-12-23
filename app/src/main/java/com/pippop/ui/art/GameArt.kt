@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import com.pippop.data.GameKind
+import com.pippop.game.SudokuShape
 
 /** Each game's own colour, used for its tile, icon and turn highlights everywhere in the app. */
 val GameKind.color: Color
@@ -109,6 +110,17 @@ val GameKind.levelsFact: String?
         GameKind.LADDER -> "3 levels: 4, 5 or 6 letters"
         GameKind.HUNT -> "4 sizes, hundreds of hidden words"
         else -> null
+    }
+
+/** Sudoku's [rules] as they are on [shape]: Jigsaw's pieces, Hidden word's letters, and nothing about joined grids on one grid. */
+internal fun sudokuRules(shape: SudokuShape): List<RulePoint> = GameKind.SUDOKU.rules
+    .filter { shape.joined || (it.title != "Big boards" && it.title != "Zoom") }
+    .map {
+        when (shape) {
+            SudokuShape.JIGSAW -> it.copy(body = it.body.replace("3 × 3 box", "piece"))
+            SudokuShape.WORD -> it.copy(body = it.body.replace("digits 1 to 9", "nine letters").replace("digit", "letter"))
+            else -> it
+        }
     }
 
 /** How to play, as four to six points (the first is the goal), shown from the play sheet and the in-game Rules button. */

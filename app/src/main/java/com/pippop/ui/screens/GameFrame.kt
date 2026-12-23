@@ -1,5 +1,6 @@
 package com.pippop.ui.screens
 
+import com.pippop.game.SudokuShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import com.pippop.ui.theme.Mark
@@ -87,6 +88,7 @@ import com.pippop.ui.art.ShownReactionImage
 import com.pippop.ui.art.GameIcon
 import com.pippop.ui.art.color
 import com.pippop.ui.art.rules
+import com.pippop.ui.art.sudokuRules
 import com.pippop.ui.theme.AppTheme
 import com.pippop.ui.theme.DisplayFont
 
@@ -443,19 +445,25 @@ private fun GameDock(actions: List<DockAction>) {
  * Rules button and the game's sheet. "Show me how" plays the game's walk-through (where it has one).
  */
 @Composable
-fun RulesSheet(kind: GameKind, extra: (@Composable () -> Unit)? = null, onDismiss: () -> Unit) {
+fun RulesSheet(
+    kind: GameKind,
+    extra: (@Composable () -> Unit)? = null,
+    /** Sudoku, inside a game: the board it is on, said first. */
+    layout: SudokuShape? = null,
+    onDismiss: () -> Unit,
+) {
     val p = AppTheme.palette
     // "Show me how" plays the game's tutorial again, then comes back to the rules.
     var showing by remember { mutableStateOf(false) }
     if (showing) return TutorialDialog(kind) { showing = false }
     ToySheet(onDismiss = onDismiss, skipPartiallyExpanded = true) {
-        RulesSheetBody(kind, extra, onShowHow = { showing = true }, onDismiss = onDismiss)
+        RulesSheetBody(kind, extra, onShowHow = { showing = true }, onDismiss = onDismiss, layout = layout)
     }
 }
 
 /** What the rules sheet holds (also drawn by screenshots, where the sheet's own window is not in the root). */
 @Composable
-internal fun RulesSheetBody(kind: GameKind, extra: (@Composable () -> Unit)?, onShowHow: () -> Unit, onDismiss: () -> Unit) {
+internal fun RulesSheetBody(kind: GameKind, extra: (@Composable () -> Unit)?, onShowHow: () -> Unit, onDismiss: () -> Unit, layout: SudokuShape? = null) {
     val p = AppTheme.palette
     run {
         Column(
@@ -473,12 +481,14 @@ internal fun RulesSheetBody(kind: GameKind, extra: (@Composable () -> Unit)?, on
                 )
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                kind.rules.forEachIndexed { i, point ->
+                layout?.let { LayoutRule(it) }
+                val points = layout?.let(::sudokuRules) ?: kind.rules
+                points.forEachIndexed { i, point ->
                     Row {
                         Text(point.title, color = p.primaryText, fontSize = TextSize.Body, fontWeight = FontWeight.Bold, modifier = Modifier.width(108.dp))
                         Text(point.body, color = p.text, fontSize = TextSize.Body, modifier = Modifier.weight(1f))
                     }
-                    if (i < kind.rules.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(p.hairline))
+                    if (i < points.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(p.hairline))
                 }
                 extra?.invoke()
             }
@@ -488,4 +498,24 @@ internal fun RulesSheetBody(kind: GameKind, extra: (@Composable () -> Unit)?, on
             }
         }
     }
+}
+
+/** The board this game is on, above the usual points: its picture, name and rule. */
+@Composable
+private fun LayoutRule(shape: SudokuShape) {
+    val p = AppTheme.palette
+    val more = when {
+        shape == SudokuShape.SUMS -> "The total is the small number in the corner."
+        shape == SudokuShape.WORD -> "It's an everyday word. You see it when you finish."
+        else -> null
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+        ShapePreview(shape, Modifier.size(72.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.XS)) {
+            Text(shape.label, color = p.primaryText, fontSize = TextSize.Body, fontWeight = FontWeight.Bold)
+            Text(shape.rule, color = p.text, fontSize = TextSize.Body)
+            more?.let { Text(it, color = p.text, fontSize = TextSize.Body) }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(p.hairline))
 }

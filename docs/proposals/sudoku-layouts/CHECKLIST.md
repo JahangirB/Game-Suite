@@ -32,13 +32,13 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] One button in solo, the room and the in-game menu; it shows the last layout played
   - [x] Sixteen layouts in two groups, the rule and "Use ..." at the bottom; Back changes nothing
   - [x] Large text, small phone, light and dark
-- [ ] **Step 6. Solo**
-  - [ ] Every layout starts, saves, continues after closing, and ends
+- [x] **Step 6. Solo**
+  - [x] Every layout starts, saves, continues after closing, and ends
   - [x] Games saved by today's app (versions 1 and 2) still open
-- [ ] **Step 7. With a partner** (stronger check)
-  - [ ] Race and Together on every layout, online and nearby
-- [ ] **Step 8. Words around it**
-  - [ ] How to play, screen reader, README
+- [x] **Step 7. With a partner** (stronger check)
+  - [x] Race and Together on every layout, online and nearby
+- [x] **Step 8. Words around it**
+  - [x] How to play, screen reader, README
 - [ ] **Step 9. The last pass**
   - [ ] All checks pass here and in CI
   - [ ] Every new screen looked at in light and dark

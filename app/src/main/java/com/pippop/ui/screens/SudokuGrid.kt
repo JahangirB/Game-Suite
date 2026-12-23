@@ -191,8 +191,10 @@ fun SudokuGrid(
                         fun read(color: Color) = if (twist) inkOn(color, background) else color
                         val sum = if (sumsBoard) rules.sumOf(index) else null
                         val total = sum?.total?.takeIf { sum.cells[0] == index }
-                        // What a screen reader hears for the chosen square of Sums or Jigsaw.
-                        val spoken = if (index != selected || (sum == null && !jigsaw)) null else {
+                        // What a screen reader hears for the chosen square of Sums or Jigsaw, and for any empty one.
+                        val spoken = if (index != selected || (sum == null && !jigsaw)) {
+                            "Empty".takeIf { !hidden && digit == 0 && board.notes[index] == 0 }
+                        } else {
                             val holds = when {
                                 digit != 0 -> symbol(digit)
                                 board.notes[index] != 0 -> "Notes " + board.noteDigits(index).joinToString(" ", transform = ::symbol)

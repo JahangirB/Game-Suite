@@ -45,8 +45,9 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startNew(difficulty: Difficulty, shape: com.pippop.game.SudokuShape = com.pippop.game.SudokuShape.CLASSIC) {
         if (_state.value.generating) return
+        // Set before anything else, so a second tap finds it and makes no second game.
+        _state.update { it.copy(generating = true) }
         viewModelScope.launch {
-            _state.update { it.copy(generating = true) }
             val game = withContext(Dispatchers.Default) {
                 if (shape.phoneMade) {
                     Isograms.load(getApplication<Application>())

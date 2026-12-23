@@ -24,6 +24,11 @@ data class SudokuRules(val shape: SudokuShape, val marks: String? = null) {
     /** The Hidden word's nine letters, the first standing for digit 1; null on other layouts. */
     val letters: String? = good?.takeIf { shape == SudokuShape.WORD }
 
+    /** The word a Hidden word's [solution] spells along its middle row ("Blueprint"); null on other layouts. */
+    fun word(solution: List<Int>): String? = letters?.let { l ->
+        (36..44).map { l[solution[it] - 1] }.joinToString("").lowercase().replaceFirstChar(Char::uppercase)
+    }
+
     /** The Sums group of a square, if it has one. */
     fun sumOf(i: Int): SumGroup? = sumAt[i]
 

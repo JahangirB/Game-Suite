@@ -691,6 +691,13 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         return url
     }
 
+    /** For tests: a session on [b] whose first reply is [json], without connecting. */
+    internal fun attach(b: BattleBackend, id: String, json: JSONObject) {
+        backend = b
+        playerId = id
+        applyResponse(json, sentAt = null, record = false)
+    }
+
     // --- Lobby and match ----------------------------------------------------------------------
 
     /** A puzzle of any layout but Classic, made off the main thread. */
@@ -923,6 +930,10 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: IOException) {
                 undo(shown, before)
                 showMessage("Network problem, try again.", Tone.Bad)
+            } catch (e: RuntimeException) {
+                // Making the puzzle failed: the button has to work again.
+                undo(shown, before)
+                showMessage("Couldn't get the game ready. Try again.", Tone.Bad)
             } finally {
                 readying = false
             }
@@ -2250,7 +2261,10 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             val puzzle = room.puzzle
-            if (puzzle != null && room.round != loadedRound) {
+            if (room.needsUpdate) {
+                // Nothing here can be drawn or played; the game screen says so.
+                next = next.copy(board = null, selected = null)
+            } else if (puzzle != null && room.round != loadedRound) {
                 loadedRound = room.round
                 lastSentBoard = null
                 next = next.copy(board = BoardState.fromPuzzle(puzzle, room.shape, room.marks), selected = null, notesMode = false)

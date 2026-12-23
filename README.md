@@ -10,7 +10,7 @@
 
 Pip & Pop (formerly Game Suite, and before that Arcade Sudoku) is an Android app for playing together with someone far away. Sudoku has three ways to play:
 
-- **Solo:** classic Sudoku on your phone, six levels, no internet needed.
+- **Solo:** Sudoku on your phone, sixteen layouts and six levels, no internet needed.
 - **Online battle:** a two-player race over the internet. One player hosts the battle
   server in their own free account, either a **Google Apps Script** (easiest) or a
   **Cloudflare Worker** (fastest), and shares the **server link** and a **secret code**.
@@ -241,6 +241,35 @@ the app.
 Levels: **Beginner, Easy, Medium, Hard, Expert, Master**. The harder the level, the fewer
 clues you get. Every puzzle has exactly one solution.
 
+## Sudoku layouts
+
+**One grid** (9 × 9):
+
+- **Classic:** every row, column and box holds 1 to 9.
+- **Diagonal:** both long diagonals hold 1 to 9 too.
+- **Windows:** four shaded windows hold 1 to 9 too.
+- **Rainbow:** the same place in every box shares a colour, and each colour holds 1 to 9.
+- **Jigsaw:** nine odd-shaped pieces take the place of the boxes.
+- **Hidden word:** nine letters instead of numbers; the middle row spells a word, said when you finish.
+- **Sums:** the numbers in a dashed group add up to its total and never repeat.
+
+**Joined grids** (shared gold boxes count in each grid; pinch or double-tap to zoom):
+
+- **Butterfly:** four grids almost on top of each other.
+- **Twin:** two grids sharing a corner box.
+- **Fan:** three grids spread like cards.
+- **Heart:** two grids at the top, one hanging below.
+- **Staircase:** three grids going down like stairs.
+- **Smile:** two grids at the top corners, two joined below.
+- **Ring:** four grids around an empty middle.
+- **Windmill:** four grids turning around a middle one.
+- **Big Cross:** a middle grid with one on each corner.
+
+Joined grids allow five mistakes and five hints alone, and five lives Together. Best times are
+kept for Classic only. Online, the eleven new layouts (Diagonal, Windows, Rainbow, Jigsaw, Hidden
+word, Sums, Butterfly, Fan, Heart, Smile and Ring) need the updated Cloudflare server and the
+updated app on every phone. Nearby needs only the updated app.
+
 ## Profile
 
 The **profile icon** (top right of the home screen) holds all setup:
@@ -329,6 +358,7 @@ app simply hides the control.
 | Lines of your own | yes | yes | yes |
 | Sticker packs | yes | yes | yes |
 | Sudoku: whoever opens it picks the level | yes | yes | yes |
+| Sudoku: the eleven new layouts | no | yes, with the updated server | yes |
 | Photo faces | no | yes | yes |
 | Memory Pairs with your photos | no | yes | yes |
 | Word Ladder and Word Hunt online | no | yes, with the updated server | yes |
@@ -532,6 +562,10 @@ Requires Android 8.0 (API 26) or newer.
 
 The Cloudflare server speaks the same room format over a WebSocket; its messages are
 described at the top of `backend/cloudflare/src/index.js`.
+
+For any layout but Classic, the opener's phone sends the puzzle and its answer with `ready`, and
+the server checks them. Jigsaw's pieces, Sums' groups and totals and Hidden word's letters travel
+with them as one string, `marks`, which the room hands to every phone with the puzzle.
 
 Every call is `GET <script link>?action=…` and returns JSON with `ok` and
 `serverTime`. If something goes wrong you get `ok: false`, an `error` message,

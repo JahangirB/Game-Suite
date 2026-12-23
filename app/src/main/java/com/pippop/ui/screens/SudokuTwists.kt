@@ -1,5 +1,10 @@
 package com.pippop.ui.screens
 
+import com.pippop.ui.theme.TextSize
+import com.pippop.ui.theme.AppTheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -174,3 +179,8 @@ internal fun DrawScope.twistPreview(shape: SudokuShape, p: SudokuPalette) {
     }
     if (shape == SudokuShape.SUMS) sumLines(SAMPLE_SUMS, sumDash(p), line, step * 0.3f, 2.dp.toPx()) { Size.Zero }
 }
+
+/** A finished Hidden word's answer, in the result. */
+@Composable
+internal fun HiddenWordLine(word: String) =
+    Text("The word was \"$word\".", color = AppTheme.palette.text, fontSize = TextSize.Body, fontWeight = FontWeight.Bold)

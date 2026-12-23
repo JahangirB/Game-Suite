@@ -82,7 +82,7 @@ fun SoloScreen(
     val playing = game.status == SoloStatus.PLAYING
 
     var showRules by remember { mutableStateOf(false) }
-    if (showRules) RulesSheet(GameKind.SUDOKU) { showRules = false }
+    if (showRules) RulesSheet(GameKind.SUDOKU, layout = game.shape) { showRules = false }
     var menuPaused by remember { mutableStateOf(false) }
     GameFrame(
         title = "Sudoku",
@@ -124,6 +124,8 @@ fun SoloScreen(
                     detail = "Solved in ${formatDuration(game.elapsedMs)} with ${game.mistakes} mistake" + if (game.mistakes == 1) "." else "s.",
                     finish = PopupAction("Home", onHome),
                     again = PopupAction("New puzzle", { vm.startNew(game.difficulty, game.shape) }),
+                    // Only once it's won: "Try again" after a loss is the same puzzle.
+                    extra = { game.board.rules.word(game.solution)?.let { HiddenWordLine(it) } },
                 )
             }
             SoloStatus.LOST -> popupContent {
