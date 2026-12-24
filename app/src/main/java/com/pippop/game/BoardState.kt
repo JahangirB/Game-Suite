@@ -9,10 +9,12 @@ data class BoardState(
     val givens: List<Boolean>,
     val notes: List<Int> = List(cells.size) { 0 },
     private val history: List<Snapshot> = emptyList(),
-    /** How the board's grids are joined; off-board cells count as givens holding 0. */
-    val shape: SudokuShape = SudokuShape.CLASSIC,
+    /** The layout and marks the board is played by; off-board cells count as givens holding 0. */
+    val rules: SudokuRules = SudokuShape.CLASSIC.rules(),
 ) {
     data class Snapshot(val cells: List<Int>, val notes: List<Int>)
+
+    val shape get() = rules.shape
 
     val canUndo get() = history.isNotEmpty()
 
@@ -26,7 +28,7 @@ data class BoardState(
         val newNotes = notes.toMutableList().also { it[index] = 0 }
         if (digit != 0) {
             val bit = 1 shl (digit - 1)
-            for (peer in shape.peers[index]) newNotes[peer] = newNotes[peer] and bit.inv()
+            for (peer in rules.peers[index]) newNotes[peer] = newNotes[peer] and bit.inv()
         }
         return copy(cells = newCells, notes = newNotes, history = pushed())
     }
@@ -38,12 +40,12 @@ data class BoardState(
         return copy(notes = newNotes, history = pushed())
     }
 
-    /** The digits [index] could still be: none of its row, column or box has them. */
+    /** The digits [index] could still be: none of its peers has them. */
     fun candidates(index: Int): Int {
         if (cells[index] != 0) return 0
         if (givens[index]) return 0
         var mask = (1 shl 9) - 1
-        for (peer in shape.peers[index]) {
+        for (peer in rules.peers[index]) {
             val d = cells[peer]
             if (d != 0) mask = mask and (1 shl (d - 1)).inv()
         }
@@ -78,7 +80,7 @@ data class BoardState(
             if (d == 0 || d == cells[i]) continue
             newNotes[i] = 0
             val bit = 1 shl (d - 1)
-            for (peer in shape.peers[i]) newNotes[peer] = newNotes[peer] and bit.inv()
+            for (peer in rules.peers[i]) newNotes[peer] = newNotes[peer] and bit.inv()
         }
         return copy(cells = digits, notes = newNotes, history = emptyList())
     }
@@ -88,17 +90,17 @@ data class BoardState(
         return copy(cells = last.cells, notes = last.notes, history = history.dropLast(1))
     }
 
-    /** Filled cells that repeat a digit within their row, column or box. */
-    fun conflicts(): Set<Int> = if (shape.big) shape.conflicts(cells) else Sudoku.conflicts(cells)
+    /** Filled cells that break the board's rules (see [SudokuRules.conflicts]). */
+    fun conflicts(): Set<Int> = rules.conflicts(cells)
 
     private fun pushed() = (history + Snapshot(cells, notes)).takeLast(MAX_HISTORY)
 
     companion object {
         private const val MAX_HISTORY = 200
 
-        fun fromPuzzle(puzzle: String, shape: SudokuShape = SudokuShape.CLASSIC): BoardState {
+        fun fromPuzzle(puzzle: String, shape: SudokuShape = SudokuShape.CLASSIC, marks: String? = null): BoardState {
             val cells = shape.parse(puzzle)
-            return BoardState(cells, cells.mapIndexed { i, d -> d != 0 || !shape.onBoard(i) }, shape = shape)
+            return BoardState(cells, cells.mapIndexed { i, d -> d != 0 || !shape.onBoard(i) }, rules = shape.rules(marks))
         }
     }
 }

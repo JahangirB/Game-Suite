@@ -6,8 +6,7 @@ one needs no app update: once its files are on the repository's default branch, 
 A phone that is sent a sticker it hasn't got fetches it by itself.
 
 Builds made by this repository's GitHub Actions read this folder of the same repository
-(`https://raw.githubusercontent.com/<owner>/<repo>/HEAD/stickers`; the preview app reads the branch
-it was built from). Local builds have none. The **+** only shows in a room whose server can carry
+(`https://raw.githubusercontent.com/<owner>/<repo>/HEAD/stickers`). Local builds have none. The **+** only shows in a room whose server can carry
 a pack sticker (the `packs` cap); it travels as the reaction key `p:<id>`.
 
 ## Adding a sticker

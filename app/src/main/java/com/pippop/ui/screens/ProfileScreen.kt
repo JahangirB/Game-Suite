@@ -2,7 +2,6 @@ package com.pippop.ui.screens
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
-import com.pippop.BuildConfig
 import com.pippop.ui.theme.Space
 import com.pippop.ui.theme.TextSize
 import androidx.compose.foundation.layout.Arrangement
@@ -55,10 +54,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.pippop.data.MonthEnd
-import com.pippop.data.ProfileStore
-import com.pippop.data.SampleGames
-import com.pippop.data.ScoreStore
 import com.pippop.push.Push
 import com.pippop.push.PushApi
 import com.pippop.ui.theme.OpponentColor
@@ -247,11 +242,6 @@ fun ProfileScreen(
                     )
                 }
             }
-
-            // Only in the preview app, so the owner always knows which of the two apps is open.
-            if (BuildConfig.PREVIEW) {
-                PreviewAppCard()
-            }
         }
     }
 }
@@ -362,58 +352,6 @@ internal fun PlayingOnlineCard(profile: Profile, busy: Boolean, app: AppViewMode
                 color = p.muted,
                 fontSize = TextSize.Body,
             )
-        }
-    }
-}
-
-/** The last card of the preview app's profile: which app this is, and the test tools. */
-@Composable
-internal fun PreviewAppCard() {
-    val p = AppTheme.palette
-    AppCard("Preview app") {
-        Text("This is the preview app. It keeps its own games and scores.", color = p.text)
-        Text("Version ${BuildConfig.VERSION_NAME}", color = p.muted, fontSize = TextSize.Body)
-        PreviewTestTools()
-    }
-}
-
-/**
- * The preview app's test tools: made-up games to look at the scoreboard with, and a way to take
- * them out again. Real games are never touched. Only called when [BuildConfig.PREVIEW] is true.
- */
-@Composable
-internal fun PreviewTestTools() {
-    val context = LocalContext.current
-    var asking by remember { mutableStateOf(false) }
-    var said by remember { mutableStateOf<String?>(null) }
-    SecondaryButton("Fill with sample games", {
-        val recent = SampleGames.fill(context)
-        said = "Added games with ${SampleGames.PARTNER}, solo records" + if (recent) " and recent games." else "."
-    }, Modifier.fillMaxWidth())
-    SecondaryButton("Clear sample games", { asking = true }, Modifier.fillMaxWidth())
-    // Last month's cup, as the home shows it once; this does not change which month is remembered.
-    var cup by remember { mutableStateOf<MonthEnd?>(null) }
-    SecondaryButton("Show last month's cup", {
-        val end = MonthEnd.latest(ScoreStore.get(context).records.value, System.currentTimeMillis())
-        if (end == null) said = "No finished month yet." else cup = end
-    }, Modifier.fillMaxWidth())
-    cup?.let { end ->
-        val profile = ProfileStore.get(context).profile.value
-        TrophyMomentDialog(end, java.time.YearMonth.now(), profile.avatar, profile.partner?.takeIf { it.name == end.partner }?.avatar) { cup = null }
-    }
-    said?.let { Text(it, color = AppTheme.palette.muted, fontSize = TextSize.Body) }
-    if (asking) {
-        ToyDialog(
-            title = "Clear sample games?",
-            body = "Only the sample games and records go. Your own games stay.",
-            onDismiss = { asking = false },
-        ) {
-            SecondaryButton("Cancel", { asking = false }, Modifier.weight(1f))
-            PrimaryButton("Clear", {
-                asking = false
-                SampleGames.clear(context)
-                said = "Sample games cleared."
-            }, Modifier.weight(1f))
         }
     }
 }

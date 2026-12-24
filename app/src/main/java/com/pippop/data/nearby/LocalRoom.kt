@@ -5,6 +5,7 @@ import com.pippop.data.Avatar
 import com.pippop.data.Difficulty
 import com.pippop.data.GameKind
 import com.pippop.data.Reaction
+import com.pippop.data.SentPuzzle
 import com.pippop.data.ChatLines
 import com.pippop.data.PackKey
 import com.pippop.data.toJson
@@ -93,6 +94,8 @@ class LocalRoom(
         var placed = 0
         /** Their app plays Sudoku boards of joined grids. */
         var bigSudoku = false
+        /** Their app plays the layouts added after the first joined ones ("sudoku-layouts"). */
+        var sudokuLayouts = false
         /** Their app plays Sudoku where whoever opened the game picks the level. */
         var sudokuOpener = false
         /** Their app shows Memory Pairs cards with the players' own photos ("memory-photos"). */
@@ -177,9 +180,11 @@ class LocalRoom(
     var sudokuLevel = Difficulty.MEDIUM
         private set
     private var roundShape = com.pippop.game.SudokuShape.CLASSIC
-    /** A big board's puzzle from the opener's phone: shape, level, puzzle, solution. */
+    /** A phone-made puzzle from the opener's phone, with the layout and level it was made for. */
     private var nextBig: NextBig? = null
-    private class NextBig(val shape: com.pippop.game.SudokuShape, val level: Difficulty, val puzzle: String, val solution: String)
+    private class NextBig(val shape: com.pippop.game.SudokuShape, val level: Difficulty, val made: SentPuzzle)
+    /** Sudoku: what this round's Jigsaw, Sums or Hidden word puzzle carries besides its numbers. */
+    private var marks: String? = null
     private var coop: Coop? = null
 
     /** Sudoku together's shared grid: digits, who put each one ('.' for none), lives, last miss, cursors. */
@@ -194,7 +199,7 @@ class LocalRoom(
 
     /** The players a match started with, in seat order. */
     private var inMatch: List<String> = listOf(HOST, GUEST)
-    val players = mutableMapOf<String, Player?>(HOST to newPlayer(hostName, hostAvatar).also { it.bigSudoku = true; it.sudokuOpener = true; it.memoryPhotos = true }, GUEST to null, P3 to null, P4 to null)
+    val players = mutableMapOf<String, Player?>(HOST to newPlayer(hostName, hostAvatar).also { it.bigSudoku = true; it.sudokuLayouts = true; it.sudokuOpener = true; it.memoryPhotos = true }, GUEST to null, P3 to null, P4 to null)
 
     fun playerId(role: String) = players.getValue(role)!!.id
 
@@ -232,17 +237,18 @@ class LocalRoom(
             throw ApiException("This game needs the latest Pip & Pop. Update the app to join.", fatal = true, reason = "update_needed")
         }
         val big = games?.contains(BIG_SUDOKU) == true
+        val layouts = games?.contains(SUDOKU_LAYOUTS) == true
         val opener = games?.contains(SUDOKU_OPENER) == true
         val photos = games?.contains(MEMORY_PHOTOS) == true
-        players.entries.firstOrNull { it.value?.id == playerId && playerId != null }?.let { it.value?.bigSudoku = big; it.value?.sudokuOpener = opener; it.value?.memoryPhotos = photos; return it.key }
+        players.entries.firstOrNull { it.value?.id == playerId && playerId != null }?.let { it.value?.bigSudoku = big; it.value?.sudokuLayouts = layouts; it.value?.sudokuOpener = opener; it.value?.memoryPhotos = photos; return it.key }
         // The same phone coming back without its player id gets its own seat back, not a second one beside it.
-        if (deviceId != null) players.entries.firstOrNull { it.value?.let { p -> !p.left && p.deviceId == deviceId } == true }?.let { it.value?.bigSudoku = big; it.value?.sudokuOpener = opener; it.value?.memoryPhotos = photos; return it.key }
+        if (deviceId != null) players.entries.firstOrNull { it.value?.let { p -> !p.left && p.deviceId == deviceId } == true }?.let { it.value?.bigSudoku = big; it.value?.sudokuLayouts = layouts; it.value?.sudokuOpener = opener; it.value?.memoryPhotos = photos; return it.key }
         if (playerId != null) throw ApiException("You're not in this game.", fatal = true, reason = "not_member")
         val max = game.maxPlayers
         val seat = ROLES.subList(1, max).firstOrNull { players[it]?.left != false }
             ?: throw ApiException(if (max == 2) "This game already has two players." else "This game is full: $max players.", fatal = true, reason = "full")
         if (status == "started") throw ApiException("A game is being played. Join when it ends.", fatal = true, reason = "busy")
-        players[seat] = newPlayer(name, avatar).also { it.deviceId = deviceId; it.bigSudoku = big; it.sudokuOpener = opener; it.memoryPhotos = photos }
+        players[seat] = newPlayer(name, avatar).also { it.deviceId = deviceId; it.bigSudoku = big; it.sudokuLayouts = layouts; it.sudokuOpener = opener; it.memoryPhotos = photos }
         // Everyone gets ready again, so the newcomer is part of the next round.
         for (r in seated()) player(r).apply { this.ready = false; difficulty = null }
         if (status == "waiting") status = "lobby"
@@ -282,10 +288,10 @@ class LocalRoom(
     }
 
     /**
-     * Ready for a level (or not). On a board of joined grids the opener's Ready carries [big]
-     * (puzzle to solution) for their level, made on their phone, and the round waits for it.
+     * Ready for a level (or not). On any layout but Classic the opener's Ready carries [big], a
+     * puzzle of their level made on their phone, and the round waits for it.
      */
-    fun setReady(role: String, ready: Boolean, level: Difficulty?, now: Long, big: Pair<String, String>? = null) {
+    fun setReady(role: String, ready: Boolean, level: Difficulty?, now: Long, big: SentPuzzle? = null) {
         checkCanReady()
         val me = player(role)
         val opener = openerMode()
@@ -301,19 +307,21 @@ class LocalRoom(
             }
             // Where the opener picks, everyone's Ready is for the opener's level, whatever they tapped.
             val chosen = (if (opener) sudokuLevel else level) ?: throw ApiException("Choose a difficulty level.")
-            if (sudokuShape.big) {
-                present().firstOrNull { !player(it).bigSudoku }?.let { throw ApiException("${player(it).name} needs the latest Pip & Pop for big boards.") }
+            if (sudokuShape.phoneMade) {
+                val added = sudokuShape.added
+                present().firstOrNull { !(if (added) player(it).sudokuLayouts else player(it).bigSudoku) }
+                    ?.let { throw ApiException("${player(it).name} needs the latest Pip & Pop for ${if (added) "this layout" else "big boards"}.") }
                 if (role == openedBy) {
-                    val (p, s) = big ?: throw ApiException("Update Pip & Pop to play big boards.")
-                    sudokuShape.check(p, s)?.let { throw ApiException(it) }
-                    nextBig = NextBig(sudokuShape, chosen, p, s)
+                    val sent = big ?: throw ApiException("Update Pip & Pop to play big boards.")
+                    sudokuShape.check(sent.puzzle, sent.solution, sent.marks)?.let { throw ApiException(it) }
+                    nextBig = NextBig(sudokuShape, chosen, sent.copy(marks = sent.marks?.takeIf { it.isNotEmpty() }))
                 }
             }
             me.ready = true
             me.difficulty = chosen
         }
         val levels = if (opener) setOf(sudokuLevel) else present().map { player(it).difficulty }.toSet()
-        val puzzleIn = !sudokuShape.big || nextBig?.let { it.shape == sudokuShape && it.level == levels.firstOrNull() } == true
+        val puzzleIn = !sudokuShape.phoneMade || nextBig?.let { it.shape == sudokuShape && it.level == levels.firstOrNull() } == true
         if (allReady() && levels.size == 1 && puzzleIn) startRound(now)
         version++
     }
@@ -333,13 +341,14 @@ class LocalRoom(
     private fun startRound(now: Long) {
         val level = if (openerMode()) sudokuLevel else host.difficulty!!
         val made = nextBig
-        val generated = if (sudokuShape.big && made != null) Generator.Result(made.puzzle, made.solution) else generate(level.holes)
-        roundShape = if (made != null && sudokuShape.big) made.shape else com.pippop.game.SudokuShape.CLASSIC
+        val generated = if (sudokuShape.phoneMade && made != null) Generator.Result(made.made.puzzle, made.made.solution) else generate(level.holes)
+        roundShape = if (made != null && sudokuShape.phoneMade) made.shape else com.pippop.game.SudokuShape.CLASSIC
+        marks = if (sudokuShape.phoneMade) made?.made?.marks else null
         nextBig = null
         difficulty = level
         puzzle = generated.puzzle
         solution = generated.solution
-        coop = if (sudokuTogether) Coop(generated.puzzle, ".".repeat(generated.puzzle.length), if (roundShape.big) COOP_LIVES_BIG else COOP_LIVES) else null
+        coop = if (sudokuTogether) Coop(generated.puzzle, ".".repeat(generated.puzzle.length), if (roundShape.joined) COOP_LIVES_BIG else COOP_LIVES) else null
         beginMatch(now + COUNTDOWN_MS) {
             it.board = generated.puzzle
             it.progress = 0
@@ -1344,7 +1353,7 @@ class LocalRoom(
         if (game == GameKind.SUDOKU && coop != null) return false
         if (board == player.board) return false
         val given = puzzle!!
-        if (if (roundShape.big) !roundShape.fits(board) else !Regex("[0-9]{81}").matches(board)) throw ApiException("Invalid board.")
+        if (if (roundShape.phoneMade) !roundShape.fits(board) else !Regex("[0-9]{81}").matches(board)) throw ApiException("Invalid board.")
         for (i in given.indices) {
             if (given[i] != '0' && board[i] != given[i]) throw ApiException("Invalid board: a given number was changed.")
         }
@@ -1483,6 +1492,7 @@ class LocalRoom(
                 it.emoji = p.emoji
                 it.emojiAt = p.emojiAt
                 it.bigSudoku = p.bigSudoku
+                it.sudokuLayouts = p.sudokuLayouts
                 it.sudokuOpener = p.sudokuOpener
                 it.memoryPhotos = p.memoryPhotos
                 it.face = p.face
@@ -1661,6 +1671,8 @@ class LocalRoom(
             .put("round", round)
             .put("startAt", start ?: JSONObject.NULL)
             .put("puzzle", if (showPuzzle) puzzle else JSONObject.NULL)
+            // Sudoku: what a Jigsaw, Sums or Hidden word puzzle carries besides its numbers.
+            .put("marks", (if (showPuzzle) marks else null) ?: JSONObject.NULL)
             .put("solution", if (shown == "finished") solution else JSONObject.NULL)
             .put(
                 "winner",
@@ -1809,6 +1821,8 @@ class LocalRoom(
         const val BIG_SUDOKU = "sudoku-big"
         /** What an app that plays Sudoku where the opener picks the level adds to the games it says it knows. */
         const val SUDOKU_OPENER = "sudoku-opener"
+        /** What an app that plays the layouts added after the first joined ones says it knows, and a cap. */
+        const val SUDOKU_LAYOUTS = "sudoku-layouts"
 
         /** What a phone hosting a room can do, sent in every room state; an app shows a control only when its cap is here. */
         const val LINES = "lines"
@@ -1816,7 +1830,7 @@ class LocalRoom(
         const val FACES = "faces"
         /** What an app that shows Memory Pairs cards with the players' photos adds to the games it says it knows, and a cap. */
         const val MEMORY_PHOTOS = "memory-photos"
-        val CAPS = listOf(SUDOKU_OPENER, LINES, PACKS, FACES, MEMORY_PHOTOS)
+        val CAPS = listOf(SUDOKU_OPENER, LINES, PACKS, FACES, MEMORY_PHOTOS, SUDOKU_LAYOUTS)
         /** The most base64 characters one Memory photo may take (the server's MEMPIC_MAX): 160 x 160 JPEGs are 6,000 to 12,000. */
         const val MAX_MEMORY_PIC = 16_000
         /** The least time between two Memory photos in a room (the server's MEMPIC_INTERVAL_MS). */

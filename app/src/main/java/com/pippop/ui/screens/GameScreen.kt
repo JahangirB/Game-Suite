@@ -5,7 +5,6 @@ import com.pippop.ui.theme.TextSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.draw.alpha
 import com.pippop.data.Difficulty
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
@@ -45,14 +43,8 @@ import com.pippop.ui.theme.AppTheme
 import com.pippop.ui.theme.OpponentColor
 import kotlinx.coroutines.delay
 import com.pippop.game.SudokuShape
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.pippop.ui.theme.Shapes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -74,7 +66,10 @@ private const val OPPONENT_LAG_WARNING_MS = 25_000
 fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
     val p = AppTheme.palette
     val room = state.room ?: return
-    val board = state.board ?: return
+    val board = state.board ?: run {
+        if (room.needsUpdate) UpdateNeeded(onLeave)
+        return
+    }
     val offset by rememberUpdatedState(state.clockOffsetMs)
     val now by produceState(System.currentTimeMillis() + offset) {
         while (true) {
@@ -118,11 +113,11 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
             else -> "${player.progress ?: 0}% solved"
         }
     }, otherColor = if (together) ({ CoopInk[(it + 1).coerceAtMost(CoopInk.lastIndex)] }) else ({ SeatColors[it % SeatColors.size] }))
-    if (showRules) RulesSheet(GameKind.SUDOKU) { showRules = false }
+    if (showRules) RulesSheet(GameKind.SUDOKU, layout = board.shape) { showRules = false }
 
     GameFrame(
         title = "Sudoku",
-        subtitle = "Game ${room.round} · ${room.difficulty?.label.orEmpty()}" + (if (board.shape.big) " · ${board.shape.label}" else "") + (if (together) " · Together" else "") + if (state.reconnecting) " · reconnecting…" else "",
+        subtitle = "Game ${room.round} · ${room.difficulty?.label.orEmpty()}" + (if (board.shape.phoneMade) " · ${board.shape.label}" else "") + (if (together) " · Together" else "") + if (state.reconnecting) " · reconnecting…" else "",
         players = players,
         glow = GameKind.SUDOKU.color,
         menu = battleMenu(room.game, onRules = { showRules = true }, onLeave = onLeave),
@@ -137,7 +132,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(style = Digits, text = formatDuration(elapsedMs(room, phase, now, startAt)), color = p.text, fontSize = TextSize.Title, fontFamily = DisplayFont, fontWeight = FontWeight.Bold)
-                val fullLives = if (board.shape.big) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES
+                val fullLives = if (board.shape.joined) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES
                 if (together) Lives(coop?.lives ?: fullLives, coop?.maxLives ?: fullLives, flash != null)
             }
         },
@@ -157,7 +152,7 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
                     .associate { (i, cell) -> cell to CoopInk[(i + 1).coerceAtMost(CoopInk.lastIndex)] }
                 val byOther = { i: Int -> coop?.by?.getOrNull(i)?.let { it in '1'..'3' } == true }
                 val shown = if (showSolution) room.solution?.let(board.shape::parse) else null
-                if (board.shape.big) {
+                if (board.shape.joined) {
                     // Joined grids: the whole board, to pinch or double-tap into.
                     BigSudokuGrid(
                         board = board, errors = conflicts, selected = state.selected, hidden = phase == RoomStatus.COUNTDOWN,
@@ -184,11 +179,19 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
                 }
                 if (phase == RoomStatus.COUNTDOWN) {
                     val seconds = ((startAt - now + 999) / 1000).coerceAtLeast(1)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // On paper of its own, so the board's lines don't run through the words.
+                    Column(
+                        Modifier.background(p.boardBackground, Shapes.M).padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Text("Get ready", color = p.muted, fontSize = TextSize.Title)
                         CountdownText(seconds, p.primaryText, fontWeight = FontWeight.Bold)
                         opponent?.let {
-                            Text(if (together) "One grid, three lives, with ${room.others.joinToString(" & ") { o -> o.name }}" else "vs ${it.name}", color = OpponentColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                            val line = if (!together) "vs ${it.name}" else {
+                                val lives = coop?.maxLives ?: if (board.shape.joined) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES
+                                togetherLine(board.shape, lives, room.others.joinToString(" & ") { o -> o.name })
+                            }
+                            Text(line, color = if (together) p.text else OpponentColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -199,7 +202,30 @@ fun GameScreen(state: BattleUiState, vm: BattleViewModel, onLeave: () -> Unit) {
             remaining = remainingDigits(board, conflicts),
             enabled = playing && state.selected != null,
             onDigit = vm::enterDigit,
+            letters = board.rules.letters,
         )
+    }
+}
+
+/** The countdown's line for a Together game: what everyone shares. */
+internal fun togetherLine(shape: SudokuShape, lives: Int, names: String): String {
+    val board = if (shape.joined) "${shape.grids.size} joined grids" else "One board"
+    val count = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine").getOrNull(lives) ?: lives.toString()
+    return "$board, $count lives, with $names"
+}
+
+/** A round from a newer server, with a board this app can't draw. */
+@Composable
+private fun UpdateNeeded(onLeave: () -> Unit) {
+    val p = AppTheme.palette
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("This puzzle needs the latest Pip & Pop.", color = p.text, fontSize = TextSize.Title, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("Update the app on this phone to play it.", color = p.text, fontSize = TextSize.Body, textAlign = TextAlign.Center)
+        SecondaryButton("Leave", onLeave)
     }
 }
 
@@ -236,48 +262,15 @@ private fun Lives(lives: Int, max: Int, losing: Boolean) {
     }
 }
 
-/** The boards to pick from, as small pictures: one grid, or several joined. */
-@Composable
-fun ShapePicker(selected: SudokuShape, enabled: Boolean, onPick: (SudokuShape) -> Unit) {
-    val p = AppTheme.palette
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (shape in SudokuShape.offered) {
-            val on = shape == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(76.dp).clip(Shapes.M)
-                    .border(if (on) 2.5.dp else 1.5.dp, if (on) p.primary else p.hairline, Shapes.M)
-                    .background(if (on) p.cellSameDigit else p.card)
-                    .selectable(selected = on, enabled = enabled, role = Role.RadioButton) { onPick(shape) }
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                // Greyed as the choices of an OptionRow are: the chosen one stays as it is, the others fade.
-                val fade = if (enabled || on) 1f else 0.4f
-                ShapePreview(shape, Modifier.size(48.dp).alpha(fade))
-                Text(shape.label, modifier = Modifier.alpha(fade), color = p.text, fontSize = TextSize.Label, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center)
-            }
-        }
-    }
-}
-
 /** Sudoku: a race, or one grid for everyone. Whoever opened the game picks. */
 @Composable
 fun SudokuModeCard(room: RoomState, busy: Boolean, onPick: (Boolean) -> Unit, onShape: (SudokuShape) -> Unit = {}) {
     val p = AppTheme.palette
-    if (room.sudokuShapes) AppCard("Board") {
-        if (room.setsOptions) ShapePicker(room.sudokuShape, enabled = !busy, onPick = onShape)
-        else Text("${room.sudokuShape.label}, picked by whoever opened the game.", color = p.muted, fontSize = TextSize.Body)
-        Text(
-            if (room.sudokuShape.big) "${room.sudokuShape.grids.size} grids joined: the gold boxes are shared, so a digit there counts in each grid. Pinch or double-tap to zoom."
-            else "One 9 × 9 grid.",
-            color = p.muted, fontSize = TextSize.Label,
-        )
-    }
+    if (room.sudokuShapes) LayoutButton(room.sudokuShape, room.sudokuChoices, onShape, canPick = room.setsOptions, enabled = !busy)
     OptionsCard(room, "Mode", busy) { enabled ->
         OptionRow(
             "Mode", listOf(false to "Race", true to "Together"), room.sudokuTogether, onPick, enabled = enabled,
-            note = if (room.sudokuTogether) "One board for the team: anyone fills any square. Your digits are blue, your partner's pink, and a ring shows where each of you is. A wrong digit costs one of the team's lives (${if (room.sudokuShape.big) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES}): fill the board and you all win."
+            note = if (room.sudokuTogether) "One board for the team: anyone fills any square. Your digits are blue, your partner's pink, and a ring shows where each of you is. A wrong digit costs one of the team's lives (${if (room.sudokuShape.joined) LocalRoom.COOP_LIVES_BIG else LocalRoom.COOP_LIVES}): fill the board and you all win."
             else "The same puzzle on every phone: the first to solve it wins.",
         )
     }
@@ -304,7 +297,7 @@ fun SudokuOpenerCard(
         )
         OptionRow("Level", Difficulty.entries.map { it to it.label }, room.sudokuLevel ?: Difficulty.MEDIUM, onLevel, enabled = enabled, perRow = 3)
         if (room.sudokuShapes) {
-            ShapePicker(room.sudokuShape, enabled = enabled, onPick = onShape)
+            LayoutButton(room.sudokuShape, room.sudokuChoices, onShape, canPick = room.setsOptions, enabled = !busy)
         }
         if (room.setsOptions) {
             val others = room.present.map { it.name }
@@ -364,6 +357,8 @@ private fun BoxScope.SudokuPopup(
         else -> resultTitle(room.winner, room.winnerName ?: opponentName)
     }
     MatchPopup(room, GameKind.SUDOKU, outcomeOf(room.winner), title, detail, onRematch = null, onFinish = onLeave) {
+        // The round is over, so everyone sees the word, whoever won. Only the room's answer says it.
+        room.solution?.let { room.shape.rules(room.marks).word(room.shape.parse(it)) }?.let { HiddenWordLine(it) }
         if ((!won || room.endReason == "outOfLives") && room.solution != null) {
             TextButton(onClick = onToggleSolution) {
                 Text(if (showSolution) "Hide solution" else "Show solution on the board", color = p.primaryText)

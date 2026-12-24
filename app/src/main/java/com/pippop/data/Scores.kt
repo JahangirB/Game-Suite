@@ -18,8 +18,8 @@ import java.time.ZoneId
  * The rest is optional, and left out of the saved line when a game has nothing to say: how long
  * it took ([durationMs]), each side's own score where the game has one ([myScore], and [theirScore]
  * for the best of the others: goals, points, boxes, pairs) and the winner's count where quickest
- * means fewest ([winnerCount]: discs, shots, tries). [sample] marks a made-up game from the
- * preview app's test tools, so clearing those never touches a real one.
+ * means fewest ([winnerCount]: discs, shots, tries). [sample] marks a made-up game,
+ * which only the tests make; it stays in the saved format.
  */
 data class MatchRecord(
     val at: Long,
@@ -89,31 +89,6 @@ class ScoreStore internal constructor(private val file: File) {
     private fun endsWithNewline(): Boolean = java.io.RandomAccessFile(file, "r").use { f ->
         f.seek(f.length() - 1)
         f.read() == '\n'.code
-    }
-
-    /** Several at once (the preview's sample games); real games are never dropped to fit the limit. */
-    @Synchronized
-    fun addAll(records: List<MatchRecord>) {
-        if (records.isEmpty()) return
-        var all = (_records.value + records).sortedBy { it.at }
-        // Over the limit, only made-up games make room: a real one is never dropped here.
-        var extra = all.size - MAX
-        if (extra > 0) all = all.filter { !(it.sample && extra-- > 0) }
-        _records.value = all
-        rewrite(all)
-    }
-
-    /** Takes out the made-up games of the preview's test tools; real ones stay as they are. */
-    @Synchronized
-    fun removeSamples() {
-        val all = _records.value.filter { !it.sample }
-        if (all.size == _records.value.size) return
-        _records.value = all
-        rewrite(all)
-    }
-
-    private fun rewrite(all: List<MatchRecord>) {
-        runCatching { writeWhole(file, all.joinToString("") { it.toJson().toString() + "\n" }) }
     }
 
     companion object {

@@ -82,11 +82,11 @@ fun SoloScreen(
     val playing = game.status == SoloStatus.PLAYING
 
     var showRules by remember { mutableStateOf(false) }
-    if (showRules) RulesSheet(GameKind.SUDOKU) { showRules = false }
+    if (showRules) RulesSheet(GameKind.SUDOKU, layout = game.shape) { showRules = false }
     var menuPaused by remember { mutableStateOf(false) }
     GameFrame(
         title = "Sudoku",
-        subtitle = (if (game.shape.big) "${game.shape.label} · " else "") + "${game.difficulty.label} · Mistakes ${game.mistakes}/${game.maxMistakes}",
+        subtitle = (if (game.shape.phoneMade) "${game.shape.label} · " else "") + "${game.difficulty.label} · Mistakes ${game.mistakes}/${game.maxMistakes}",
         players = emptyList(),
         glow = GameKind.SUDOKU.color,
         // Solo Sudoku pauses while the menu is open.
@@ -124,6 +124,8 @@ fun SoloScreen(
                     detail = "Solved in ${formatDuration(game.elapsedMs)} with ${game.mistakes} mistake" + if (game.mistakes == 1) "." else "s.",
                     finish = PopupAction("Home", onHome),
                     again = PopupAction("New puzzle", { vm.startNew(game.difficulty, game.shape) }),
+                    // Only once it's won: "Try again" after a loss is the same puzzle.
+                    extra = { game.board.rules.word(game.solution)?.let { HiddenWordLine(it) } },
                 )
             }
             SoloStatus.LOST -> popupContent {
@@ -140,7 +142,7 @@ fun SoloScreen(
         },
     ) {
         BoardArea(1f) { size -> Box(size, contentAlignment = Alignment.Center) {
-            if (game.shape.big) {
+            if (game.shape.joined) {
                 BigSudokuGrid(board = game.board, errors = errors, selected = game.selected, hidden = paused, solution = null, onSelect = vm::select, onLongPress = vm::fillNotes, celebrate = true)
             } else {
                 SudokuGrid(
@@ -177,6 +179,7 @@ fun SoloScreen(
             remaining = remainingDigits(game.board, errors),
             enabled = playing && game.selected != null,
             onDigit = vm::enter,
+            letters = game.board.rules.letters,
         )
     }
 }

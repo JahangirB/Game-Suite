@@ -46,3 +46,4 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] No unfound word text in any view; old apps' theme option ignored
 - [x] **Step 14. Air Hockey: two players on one phone** (owner's request)
   - [x] Split table, both mallets at once, far side turned; goals, end and result; tested
+- [x] **Released:** merged into the live branch with the code word (8075e9d); "Pip & Pop 1.1.000", build 265, published

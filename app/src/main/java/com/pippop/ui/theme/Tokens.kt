@@ -152,6 +152,57 @@ object Board {
  */
 val SeatColors = listOf(OpponentColor, Color(0xFF8E24AA), Color(0xFFE0B000))
 
+/**
+ * The one-grid Sudoku twists (Diagonal, Windows, Rainbow, Jigsaw, Sums, Hidden word): the soft
+ * tints of their special squares, the same in every colourway, and how strong their highlights are.
+ */
+object Twist {
+    /** Lavender: the diagonals, the windows and the Hidden word's row. */
+    fun special(dark: Boolean) = if (dark) Color(0xFF43378A) else Color(0xFFE2DAFF)
+
+    /** Rainbow: one for each place in a box, in reading order. */
+    fun rainbow(dark: Boolean): List<Color> = if (dark) RainbowDark else RainbowLight
+
+    /** Jigsaw: the piece tints. Five are always enough to keep touching pieces apart. */
+    fun pieces(dark: Boolean): List<Color> = if (dark) PiecesDark else PiecesLight
+
+    private val RainbowLight = listOf(
+        Color(0xFFFFD6D2), Color(0xFFFFE2C4), Color(0xFFFFF1B0), Color(0xFFE3F3BD), Color(0xFFC8EFDA),
+        Color(0xFFC4ECF2), Color(0xFFD0E0FF), Color(0xFFE1D6FF), Color(0xFFFBD4EA),
+    )
+    private val RainbowDark = listOf(
+        Color(0xFF5A2A30), Color(0xFF5A3B22), Color(0xFF544A1C), Color(0xFF3D4A22), Color(0xFF1F4A38),
+        Color(0xFF1C4650), Color(0xFF27396B), Color(0xFF402F74), Color(0xFF57294C),
+    )
+    private val PiecesLight = listOf(Color(0xFFFFE1DC), Color(0xFFDBE8FF), Color(0xFFFFF0C6), Color(0xFFD8F3E7), Color(0xFFE9E1FF))
+    private val PiecesDark = listOf(Color(0xFF4D2836), Color(0xFF243560), Color(0xFF4A3D22), Color(0xFF1D433A), Color(0xFF3A2D69))
+
+    // How much of the veil (the text colour: darkens on light, lifts on dark) or of the player's
+    // coral is mixed into a square's own tint, so the tint still shows under a highlight.
+    fun peerMix(dark: Boolean) = if (dark) 0.14f else 0.13f
+    fun selectedMix(dark: Boolean) = if (dark) 0.26f else 0.24f
+    fun sameMix(dark: Boolean) = if (dark) 0.40f else 0.42f
+
+    /** Sums, as shares of a square: the dashed line's distance inside the edge, and the text sizes. */
+    const val DashInset = 0.1f
+    const val Total = 0.25f
+    const val SumsDigit = 0.55f
+    const val SumsNote = 0.2f
+}
+
+/** [ink] as it is when it reads at [ratio] on [background]; else moved toward black or white until it does. */
+fun inkOn(ink: Color, background: Color, ratio: Float = 4.5f): Color {
+    if (contrast(ink, background) >= ratio) return ink
+    val end = if (contrast(Color.Black, background) >= contrast(Color.White, background)) Color.Black else Color.White
+    var t = 0.05f
+    while (t < 1f) {
+        val moved = lerp(ink, end, t)
+        if (contrast(moved, background) >= ratio) return moved
+        t += 0.05f
+    }
+    return end
+}
+
 /** WCAG contrast ratio of two opaque colours (1 to 21). */
 fun contrast(a: Color, b: Color): Float {
     val la = a.luminance() + 0.05f

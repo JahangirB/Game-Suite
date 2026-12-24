@@ -13,6 +13,7 @@ import com.pippop.game.Generator
 import com.pippop.game.SoloGame
 import com.pippop.game.SoloSave
 import com.pippop.game.SoloStatus
+import com.pippop.game.words.Isograms
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,11 +45,14 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startNew(difficulty: Difficulty, shape: com.pippop.game.SudokuShape = com.pippop.game.SudokuShape.CLASSIC) {
         if (_state.value.generating) return
+        // Set before anything else, so a second tap finds it and makes no second game.
+        _state.update { it.copy(generating = true) }
         viewModelScope.launch {
-            _state.update { it.copy(generating = true) }
             val game = withContext(Dispatchers.Default) {
-                if (shape.big) SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty.holes))
-                else SoloGame.new(difficulty, Generator.generate(difficulty.holes))
+                if (shape.phoneMade) {
+                    Isograms.load(getApplication<Application>())
+                    SoloGame.new(difficulty, com.pippop.game.BigGenerator.generate(shape, difficulty, words = Isograms.words))
+                } else SoloGame.new(difficulty, Generator.generate(difficulty.holes))
             }
             _state.update { it.copy(game = game, generating = false) }
             SoloRecordStore.current?.clearBroke()
@@ -84,11 +88,11 @@ class SoloViewModel(app: Application) : AndroidViewModel(app) {
         val next = change(current)
         if (next === current) return
         _state.update { it.copy(game = next) }
-        // Best times are for one grid; a big board is a different race.
-        if (current.status == SoloStatus.PLAYING && next.status == SoloStatus.WON && !next.shape.big) {
+        // Best times are for Classic; every other layout is a different race.
+        if (current.status == SoloStatus.PLAYING && next.status == SoloStatus.WON && !next.shape.phoneMade) {
             SoloRecordStore.current?.record(GameKind.SUDOKU, next.difficulty.key, SoloMetric.TIME, next.elapsedMs)
         }
-        // Any other end (lost, or a big board) sets no record: drop the last game's.
+        // Any other end (lost, or not Classic) sets no record: drop the last game's.
         else if (next.status == SoloStatus.LOST || next.status == SoloStatus.WON) SoloRecordStore.current?.clearBroke()
         save(next)
     }

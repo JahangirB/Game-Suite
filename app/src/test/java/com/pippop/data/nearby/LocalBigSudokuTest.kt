@@ -4,6 +4,7 @@ import com.pippop.data.ApiException
 import com.pippop.data.Avatar
 import com.pippop.data.Difficulty
 import com.pippop.data.RoomStatus
+import com.pippop.data.SentPuzzle
 import com.pippop.data.parseRoom
 import com.pippop.game.BigGenerator
 import com.pippop.game.BoardState
@@ -34,8 +35,8 @@ class LocalBigSudokuTest {
         r.setReady(LocalRoom.GUEST, true, Difficulty.EASY, t0)
         assertEquals("lobby", r.status)
         assertThrows(ApiException::class.java) { r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0) }
-        assertThrows(ApiException::class.java) { r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, made.solution to made.solution) }
-        r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, made.puzzle to made.solution)
+        assertThrows(ApiException::class.java) { r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, SentPuzzle(made.solution, made.solution)) }
+        r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, SentPuzzle(made.puzzle, made.solution))
         assertEquals("started", r.status)
         val v = parseRoom(r.view(LocalRoom.GUEST, r.startAt!!))
         assertEquals(SudokuShape.CROSS, v.shape)
@@ -56,7 +57,7 @@ class LocalBigSudokuTest {
         val r = room(listOf("sudoku"))
         r.setOptions(LocalRoom.HOST, JSONObject().put("mode", "race").put("shape", "twin"))
         val made = BigGenerator.generate(SudokuShape.TWIN, 38, Random(4))
-        val e = assertThrows(ApiException::class.java) { r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, made.puzzle to made.solution) }
+        val e = assertThrows(ApiException::class.java) { r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, SentPuzzle(made.puzzle, made.solution)) }
         assertTrue(e.message!!.contains("Bob needs the latest"))
     }
 
@@ -65,7 +66,7 @@ class LocalBigSudokuTest {
         val r = room()
         r.setOptions(LocalRoom.HOST, JSONObject().put("mode", "together").put("shape", "twin"))
         val made = BigGenerator.generate(SudokuShape.TWIN, 38, Random(5))
-        r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, made.puzzle to made.solution)
+        r.setReady(LocalRoom.HOST, true, Difficulty.EASY, t0, SentPuzzle(made.puzzle, made.solution))
         r.setReady(LocalRoom.GUEST, true, Difficulty.EASY, t0)
         val now = r.startAt!!
         val coop = parseRoom(r.view(LocalRoom.GUEST, now)).coop!!

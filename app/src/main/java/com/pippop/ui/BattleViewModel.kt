@@ -58,6 +58,7 @@ import com.pippop.data.PackSticker
 import com.pippop.data.StickerStore
 import com.pippop.data.Reaction
 import com.pippop.data.RoomState
+import com.pippop.data.SentPuzzle
 import com.pippop.data.MatchRecord
 import com.pippop.data.GameFacts
 import com.pippop.data.ScoreStore
@@ -690,7 +691,20 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         return url
     }
 
+    /** For tests: a session on [b] whose first reply is [json], without connecting. */
+    internal fun attach(b: BattleBackend, id: String, json: JSONObject) {
+        backend = b
+        playerId = id
+        applyResponse(json, sentAt = null, record = false)
+    }
+
     // --- Lobby and match ----------------------------------------------------------------------
+
+    /** A puzzle of any layout but Classic, made off the main thread. */
+    private suspend fun makeSudoku(shape: com.pippop.game.SudokuShape, level: Difficulty) = withContext(Dispatchers.Default) {
+        com.pippop.game.words.Isograms.load(getApplication<Application>())
+        com.pippop.game.BigGenerator.generate(shape, level, words = com.pippop.game.words.Isograms.words)
+    }
 
     /**
      * Tapping a level marks you ready for it; tapping your chosen level again cancels.
@@ -701,11 +715,11 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val cancel = room.me.ready && room.me.difficulty == level
         val me = if (cancel) room.me.copy(ready = false) else room.me.copy(ready = true, difficulty = level)
         val shape = room.sudokuShape
-        if (!cancel && room.game == GameKind.SUDOKU && shape.big && room.setsOptions) {
-            // A board of joined grids: this phone makes the puzzle (in a moment) and sends it with Ready.
+        if (!cancel && room.game == GameKind.SUDOKU && shape.phoneMade && room.setsOptions) {
+            // Any layout but Classic: this phone makes the puzzle (in a moment) and sends it with Ready.
             sendReady(room.copy(me = me)) { b, id ->
-                val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
-                b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
+                val made = makeSudoku(shape, level)
+                b.readyBig(room.code, id, true, level, SentPuzzle(made.puzzle, made.solution, made.marks))
             }
             return
         }
@@ -714,7 +728,7 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Sudoku where whoever opened the game picks ([RoomState.sudokuOpener]): the Ready button. Whoever
-     * opened it is ready for the level they chose (on a board of joined grids their phone makes the
+     * opened it is ready for the level they chose (on any layout but Classic their phone makes the
      * puzzle and sends it); everyone else is just ready.
      */
     fun readySudoku() {
@@ -723,10 +737,10 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
         val level = room.sudokuLevel ?: Difficulty.MEDIUM
         val shape = room.sudokuShape
         val shown = room.copy(me = room.me.copy(ready = ready, difficulty = if (ready && room.setsOptions) level else room.me.difficulty))
-        if (ready && room.setsOptions && shape.big) {
+        if (ready && room.setsOptions && shape.phoneMade) {
             sendReady(shown) { b, id ->
-                val made = withContext(Dispatchers.Default) { com.pippop.game.BigGenerator.generate(shape, level.holes) }
-                b.readyBig(room.code, id, true, level, made.puzzle to made.solution)
+                val made = makeSudoku(shape, level)
+                b.readyBig(room.code, id, true, level, SentPuzzle(made.puzzle, made.solution, made.marks))
             }
         } else {
             sendReady(shown) { b, id -> b.ready(room.code, id, ready, if (room.setsOptions) level else null) }
@@ -916,6 +930,10 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: IOException) {
                 undo(shown, before)
                 showMessage("Network problem, try again.", Tone.Bad)
+            } catch (e: RuntimeException) {
+                // Making the puzzle failed: the button has to work again.
+                undo(shown, before)
+                showMessage("Couldn't get the game ready. Try again.", Tone.Bad)
             } finally {
                 readying = false
             }
@@ -2243,10 +2261,13 @@ class BattleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             val puzzle = room.puzzle
-            if (puzzle != null && room.round != loadedRound) {
+            if (room.needsUpdate) {
+                // Nothing here can be drawn or played; the game screen says so.
+                next = next.copy(board = null, selected = null)
+            } else if (puzzle != null && room.round != loadedRound) {
                 loadedRound = room.round
                 lastSentBoard = null
-                next = next.copy(board = BoardState.fromPuzzle(puzzle, room.shape), selected = null, notesMode = false)
+                next = next.copy(board = BoardState.fromPuzzle(puzzle, room.shape, room.marks), selected = null, notesMode = false)
             }
             // Sudoku together: everyone's digits, as the room has them.
             room.coop?.let { c -> next.board?.let { b -> next = next.copy(board = b.shared(c.board)) } }

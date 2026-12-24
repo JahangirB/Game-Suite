@@ -18,12 +18,11 @@ import com.pippop.data.Profile
 import com.pippop.data.SavedPartner
 import com.pippop.ui.screens.AppCard
 import com.pippop.ui.screens.PlayingOnlineCard
-import com.pippop.ui.screens.PreviewAppCard
 import com.pippop.ui.screens.ProfileScreen
 import com.pippop.ui.screens.SoundAndTouchCard
 import org.junit.Test
 
-/** Step 23: the profile in its new order (You, Look, Sound and touch, Playing online), then the preview app's card last. */
+/** Step 23: the profile in its new order (You, Look, Sound and touch, Playing online, App). */
 class ScreenshotProfileTest : ScreenshotBase() {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val appVm by lazy { AppViewModel(app) }
@@ -37,12 +36,11 @@ class ScreenshotProfileTest : ScreenshotBase() {
     @Composable
     private fun top() = ProfileScreen(profile, busy = false, app = appVm, battle = battle, updates = UpdateUiState(), onCheckUpdates = {}, onUpdate = {}, onBack = {})
 
-    /** What sits below the fold: Playing online (closed, as when the link is set up), the App card and, last, the preview card. */
+    /** What sits below the fold: Playing online (closed, as when the link is set up) and the App card. */
     @Composable
     private fun bottom() = Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         PlayingOnlineCard(profile, busy = false, app = appVm, battle = battle, startOpen = false)
         AppCard("App") { androidx.compose.material3.Text("Version ${UpdateUiState().currentVersion}") }
-        PreviewAppCard()
     }
 
     /** No link yet: Playing online opens by itself, showing the fields, Paste message and Test link. */

@@ -63,10 +63,13 @@ fun SoloSetupContent(
         Text("${kind.label} on your own", color = p.text, fontSize = TextSize.DisplayM, fontFamily = DisplayFont, fontWeight = FontWeight.Bold, lineHeight = LineHeight.DisplayM)
         spec.shown(values).forEach { field ->
             if (kind == GameKind.SUDOKU && field.key == "shape") {
-                // The boards are drawn, so they are easier to tell apart than named.
-                Text(field.label, color = p.text, fontSize = TextSize.Body, fontWeight = FontWeight.Bold)
-                ShapePicker(SudokuShape.offered.firstOrNull { it.key == values[field.key] } ?: SudokuShape.CLASSIC, enabled = true) { onPick(field.key, it.key) }
-                field.note(values)?.let { Text(it, color = p.muted, fontSize = TextSize.Label, lineHeight = LineHeight.Label) }
+                // The layouts are drawn, so they are easier to tell apart than named.
+                LayoutButton(
+                    SudokuShape.offered.firstOrNull { it.key == values[field.key] } ?: SudokuShape.CLASSIC,
+                    SudokuShape.offered,
+                    onPick = { onPick(field.key, it.key) },
+                    note = ::soloNote,
+                )
             } else {
                 OptionRow(
                     label = field.label,
@@ -88,6 +91,10 @@ fun SoloSetupContent(
         if (onBack != null) SecondaryButton("Back", onBack)
     }
 }
+
+/** Alone, joined grids also allow more mistakes. */
+internal fun soloNote(shape: SudokuShape): String? =
+    joinedNote(shape)?.let { "$it You may make ${com.pippop.game.SoloGame.BIG_MISTAKES} mistakes." }
 
 /** [SoloSetupContent] in a sheet of its own, for the setup that is opened from inside a game. It starts with [onStart] and closes itself first. */
 @Composable

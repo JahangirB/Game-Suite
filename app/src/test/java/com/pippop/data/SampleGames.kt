@@ -1,15 +1,13 @@
 package com.pippop.data
 
-import android.content.Context
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlin.random.Random
 
 /**
- * Made-up games for the preview app's test tools (never reached from the real app): about sixty
- * results against [PARTNER] over this month and the three before, with times and scores, and solo
- * records for eight games. Every one is marked `sample`, so clearing them leaves real ones alone.
+ * Made-up games for the tests: about sixty results against [PARTNER] over this month and the
+ * three before, with times and scores, and solo records for eight games. Every one is marked `sample`.
  */
 object SampleGames {
     const val PARTNER = "Maya"
@@ -95,37 +93,4 @@ object SampleGames {
     }
 
     private fun minutesMs(minutes: Int, rnd: Random) = minutes * MINUTE + rnd.nextInt(50) * 1000L
-
-    /** Puts the sample games and records in (replacing the last ones), and a few recent games if there are none. */
-    fun fill(scores: ScoreStore, solo: SoloRecordStore, now: Long = System.currentTimeMillis()) {
-        clear(scores, solo)
-        scores.addAll(matches(now))
-        solo.addSamples(soloRecords(now))
-    }
-
-    /** Takes out only what [fill] put in. */
-    fun clear(scores: ScoreStore, solo: SoloRecordStore) {
-        scores.removeSamples()
-        solo.removeSamples()
-    }
-
-    /** [fill] on this phone's own stores, and a few recent games for the home if it has none yet. True when recent games were added. */
-    fun fill(context: Context): Boolean {
-        val profile = ProfileStore.get(context)
-        fill(ScoreStore.get(context), SoloRecordStore.get(context))
-        if (profile.profile.value.recentGames.isNotEmpty()) return false
-        val now = System.currentTimeMillis()
-        val added = listOf(GameKind.GOLF, GameKind.CODE, GameKind.LUDO, GameKind.SHIPS).mapIndexed { i, g -> RecentGame(g, now - (4 - i) * 3_600_000L) }
-        added.forEach { profile.noteGamePlayed(it.game, it.at) }
-        profile.setSampleRecent(added)
-        return true
-    }
-
-    /** [clear] on this phone's own stores, and the recent games Fill added (only those, matched exactly). */
-    fun clear(context: Context) {
-        clear(ScoreStore.get(context), SoloRecordStore.get(context))
-        val profile = ProfileStore.get(context)
-        profile.removeRecent(profile.sampleRecent())
-        profile.setSampleRecent(emptyList())
-    }
 }

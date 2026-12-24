@@ -27,6 +27,9 @@ The app is in daily use. Every installed copy updates itself from the repository
    `git branch --show-current` is the work branch. If this
    session was told to develop on the live branch, the owner's message that pointed you here
    replaces that for this work. "Looks good", "ok" or "ship it" are not the code word: ask for it.
+   *Retired on 23 December 2026: the owner withdrew the code word `lubudum`, so it no longer
+   releases anything, and the preview app is gone. The live branch now changes only when the owner
+   approves that release.*
 2. **The preview app's release stays a pre-release.** The CI job `preview` in
    `.github/workflows/build.yml` publishes the preview app with `--prerelease --latest=false`.
    The real app looks for updates at GitHub's "latest release", which is never a pre-release.

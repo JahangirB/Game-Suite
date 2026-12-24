@@ -18,11 +18,11 @@ class BigSudokuTest {
         // A cell in the shared box of the Twin is in both grids, and its peers reach both.
         val shared = 7 * 15 + 7
         assertTrue(SudokuShape.TWIN.shared(shared))
-        assertTrue(7 * 15 + 0 in SudokuShape.TWIN.peers[shared])
-        assertTrue(7 * 15 + 14 in SudokuShape.TWIN.peers[shared])
+        assertTrue(7 * 15 + 0 in SudokuShape.TWIN.rules().peers[shared])
+        assertTrue(7 * 15 + 14 in SudokuShape.TWIN.rules().peers[shared])
         // Same row of the board but different grids, never in one grid together: not peers.
         assertFalse(SudokuShape.TWIN.onBoard(14))
-        assertEquals(SudokuShape.CLASSIC.peers[40].size, 20)
+        assertEquals(SudokuShape.CLASSIC.rules().peers[40].size, 20)
     }
 
     @Test
@@ -35,7 +35,7 @@ class BigSudokuTest {
                 println("${shape.key} $holes: ${ms} ms, ${r.puzzle.count { it == '0' }} of ${shape.playable} empty")
                 assertTrue(shape.fits(r.puzzle))
                 assertTrue(shape.fits(r.solution))
-                assertTrue(shape.conflicts(shape.parse(r.solution)).isEmpty())
+                assertTrue(shape.rules().conflicts(shape.parse(r.solution)).isEmpty())
                 assertTrue(r.solution.none { it == '0' })
                 for (i in r.puzzle.indices) if (r.puzzle[i] in '1'..'9') assertEquals(r.solution[i], r.puzzle[i])
                 assertEquals(1, BigGenerator.countSolutions(shape, r.puzzle))
@@ -55,7 +55,7 @@ class BigSudokuTest {
         val right = r.solution[empty].digitToInt()
         val placed = board.place(empty, right)
         assertTrue(placed.conflicts().isEmpty())
-        val peer = SudokuShape.TWIN.peers[empty].first { placed.cells[it] == 0 }
+        val peer = SudokuShape.TWIN.rules().peers[empty].first { placed.cells[it] == 0 }
         assertTrue(placed.place(peer, right).conflicts().containsAll(listOf(empty, peer)))
         // Notes: what each empty square could be, never the digit of a peer.
         val notes = board.fillAllNotes()

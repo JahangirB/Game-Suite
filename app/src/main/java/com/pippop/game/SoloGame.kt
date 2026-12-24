@@ -19,7 +19,7 @@ data class SoloGame(
     /** One grid, or several joined: a big board allows more mistakes and hints. */
     val shape: SudokuShape = SudokuShape.CLASSIC,
 ) {
-    val maxMistakes get() = if (shape.big) BIG_MISTAKES else MAX_MISTAKES
+    val maxMistakes get() = if (shape.joined) BIG_MISTAKES else MAX_MISTAKES
 
     /** Filled cells whose digit differs from the solution. */
     val wrongCells: Set<Int>
@@ -71,7 +71,7 @@ data class SoloGame(
 
     /** The same puzzle from scratch. */
     fun restart() = copy(
-        board = BoardState.fromPuzzle(puzzle, shape), selected = null, notesMode = false,
+        board = BoardState.fromPuzzle(puzzle, shape, board.rules.marks), selected = null, notesMode = false,
         mistakes = 0, hintsLeft = hintsFor(shape), elapsedMs = 0, status = SoloStatus.PLAYING,
     )
 
@@ -88,7 +88,7 @@ data class SoloGame(
         const val BIG_MISTAKES = 5
         const val BIG_HINTS = 5
 
-        fun hintsFor(shape: SudokuShape) = if (shape.big) BIG_HINTS else MAX_HINTS
+        fun hintsFor(shape: SudokuShape) = if (shape.joined) BIG_HINTS else MAX_HINTS
 
         fun new(difficulty: Difficulty, generated: Generator.Result) = SoloGame(
             difficulty = difficulty,
@@ -101,7 +101,7 @@ data class SoloGame(
             difficulty = difficulty,
             puzzle = generated.puzzle,
             solution = generated.shape.parse(generated.solution),
-            board = BoardState.fromPuzzle(generated.puzzle, generated.shape),
+            board = BoardState.fromPuzzle(generated.puzzle, generated.shape, generated.marks),
             hintsLeft = hintsFor(generated.shape),
             shape = generated.shape,
         )
@@ -110,10 +110,11 @@ data class SoloGame(
 
 /**
  * Text form of an unfinished game, so it can be continued after the app is closed. Version 2
- * adds the board's shape at the end; version 1 saves (one grid) still read.
+ * adds the board's shape at the end and version 3 the puzzle's marks (empty when none; they
+ * never hold '|'); version 1 (one grid) and version 2 saves still read.
  */
 object SoloSave {
-    private const val VERSION = "v2"
+    private const val VERSION = "v3"
 
     fun encode(game: SoloGame): String = listOf(
         VERSION,
@@ -126,22 +127,26 @@ object SoloSave {
         game.mistakes,
         game.hintsLeft,
         game.shape.key,
+        game.board.rules.marks.orEmpty(),
     ).joinToString("|")
 
     fun decode(text: String?): SoloGame? = runCatching {
         val parts = text!!.split("|")
-        require((parts.size == 9 && parts[0] == "v1") || (parts.size == 10 && parts[0] == VERSION))
-        val shape = if (parts.size == 10) SudokuShape.from(parts[9]) else SudokuShape.CLASSIC
+        require((parts.size == 9 && parts[0] == "v1") || (parts.size == 10 && parts[0] == "v2") || (parts.size == 11 && parts[0] == VERSION))
+        val shape = if (parts.size > 9) SudokuShape.from(parts[9]) else SudokuShape.CLASSIC
+        val marks = parts.getOrNull(10)?.ifEmpty { null }
         val puzzle = parts[2]
+        // A version 3 save that doesn't hold together is dropped whole, not opened half-right.
+        if (parts[0] == VERSION) require(shape.key == parts[9] && fits(shape, puzzle, parts[3], parts[4], marks))
         val cells = shape.parse(parts[4])
         val notes = parts[5].split(",").map { it.toInt() }
         require(notes.size == shape.cells)
-        val start = BoardState.fromPuzzle(puzzle, shape)
+        val start = BoardState.fromPuzzle(puzzle, shape, marks)
         SoloGame(
             difficulty = Difficulty.entries.first { it.key == parts[1] },
             puzzle = puzzle,
             solution = shape.parse(parts[3]),
-            board = BoardState(cells, start.givens, notes, shape = shape),
+            board = BoardState(cells, start.givens, notes, rules = start.rules),
             mistakes = parts[7].toInt(),
             hintsLeft = parts[8].toInt(),
             elapsedMs = parts[6].toLong(),
@@ -149,4 +154,10 @@ object SoloSave {
             shape = shape,
         )
     }.getOrNull()
+
+    /** Whether a saved puzzle, answer, board and marks still belong together. */
+    private fun fits(shape: SudokuShape, puzzle: String, solution: String, board: String, marks: String?) =
+        listOf(puzzle, solution, board).all(shape::fits) && '0' !in solution &&
+            SudokuRules.checkMarks(shape, marks) == null && shape.rules(marks).conflicts(shape.parse(solution)).isEmpty() &&
+            puzzle.indices.all { puzzle[it] !in '1'..'9' || (puzzle[it] == solution[it] && puzzle[it] == board[it]) }
 }

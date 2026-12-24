@@ -25,6 +25,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import com.pippop.game.SudokuShape
+import com.pippop.ui.theme.BodyFont
+import com.pippop.ui.theme.Twist
+import com.pippop.ui.theme.inkOn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +58,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.pippop.game.BoardState
-import com.pippop.game.Sudoku
 import com.pippop.ui.theme.AppTheme
 import com.pippop.ui.theme.LocalReduceMotion
 import com.pippop.ui.theme.Pieces
@@ -61,6 +70,9 @@ import kotlin.math.abs
  * The 9x9 board. [hidden] blanks it (countdown or pause) so nobody gets a head start.
  * [errors] are drawn in red; [solution], when given, is shown for cells that were not solved.
  * With [celebrate], a row, column or box filled with no error sweeps gold.
+ *
+ * It also draws the one-grid twists, from [BoardState.rules]: their tints, Jigsaw's pieces, Sums'
+ * dashed groups and totals, and Hidden word's letters. Classic looks as it always has.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -90,6 +102,13 @@ fun SudokuGrid(
     val tinted = lerp(p.boardBackground, p.cellPeer, 0.6f)
     val tintedPeer = lerp(p.cellPeer, p.cellSameDigit, 0.4f)
     val sweeps = rememberUnitSweeps(board, errors, celebrate, placedByOther)
+    val rules = board.rules
+    val twist = rules.shape != SudokuShape.CLASSIC
+    val tints = remember(rules, p.dark) { twistTints(rules, p.dark) }
+    // Sums' and Jigsaw's marks are part of the puzzle: hidden with it.
+    val sumsBoard = rules.sums.isNotEmpty() && !hidden
+    val jigsaw = rules.pieceOf(0) >= 0 && !hidden
+    fun symbol(d: Int) = rules.letters?.get(d - 1)?.toString() ?: d.toString()
     // A pencil tap for each digit placed, and the gentle bonk when one clashes.
     SoundOnChange(board.cells.count { it != 0 }) { play(Sound.SUDOKU_DIGIT) }
     SoundOnChange(errors.size.takeIf { it > 0 }) { play(Sound.ERROR) }
@@ -118,7 +137,10 @@ fun SudokuGrid(
         val cellSize = maxWidth / 9
         val density = LocalDensity.current
         val digitSize = with(density) { (cellSize * 0.6f).toSp() }
-        val noteSize = with(density) { (cellSize * 0.24f).toSp() }
+        val noteSize = with(density) { (cellSize * if (sumsBoard) Twist.SumsNote else 0.24f).toSp() }
+        val totalSize = with(density) { (cellSize * Twist.Total).toSp() }
+        // Where the dashed line runs, far enough in to clear the board's own border.
+        val dashInset = maxOf(cellSize * Twist.DashInset, 4.5.dp)
 
         Column {
             for (row in 0 until 9) {
@@ -133,22 +155,30 @@ fun SudokuGrid(
                         val isError = !hidden && !given && (index in errors || flashed)
                         val ink = if (given || revealed || hidden) null else inkOf?.invoke(index)
                         val ring = rings[index]?.takeIf { !hidden }
-                        val paper = if ((row / 3 + col / 3) % 2 == 1) tinted else p.boardBackground
+                        val paper = when {
+                            !twist -> if ((row / 3 + col / 3) % 2 == 1) tinted else p.boardBackground
+                            rules.pieceOf(index) >= 0 && hidden -> p.boardBackground
+                            else -> tints[index] ?: p.boardBackground
+                        }
                         val glow = sweeps.glowAt(index)
 
                         val lit = when {
                             hidden || selected == null || index == selected || isError -> null
                             // The same number elsewhere stands out in the strong colour (it's
                             // what you're hunting), the square you picked in the calmer one.
-                            selectedDigit != null && digit == selectedDigit -> p.cellSelected
+                            selectedDigit != null && digit == selectedDigit -> if (twist) twistSame(paper, p) else p.cellSelected
                             // On tinted paper the row, column and box highlight is a step
                             // stronger, so it stands out as clearly as on the plain boxes.
-                            Sudoku.arePeers(index, selected) -> if (paper == tinted) tintedPeer else p.cellPeer
+                            index in rules.peers[selected] -> when {
+                                twist -> twistPeer(paper, p)
+                                paper == tinted -> tintedPeer
+                                else -> p.cellPeer
+                            }
                             else -> null
                         }
                         val background = when {
                             hidden -> paper
-                            index == selected -> p.cellSameDigit
+                            index == selected -> if (twist) twistSelected(paper, p) else p.cellSameDigit
                             isError -> p.cellWrong
                             lit != null -> {
                                 // Cells further away light up as the wave reaches them.
@@ -157,6 +187,21 @@ fun SudokuGrid(
                             }
                             else -> paper
                         }.let { if (glow > 0f) lerp(it, Pieces.Yellow, glow * 0.6f) else it }
+                        // On a twist's tints an ink may need to be deeper (or paler) to read.
+                        fun read(color: Color) = if (twist) inkOn(color, background) else color
+                        val sum = if (sumsBoard) rules.sumOf(index) else null
+                        val total = sum?.total?.takeIf { sum.cells[0] == index }
+                        // What a screen reader hears for the chosen square of Sums or Jigsaw, and for any empty one.
+                        val spoken = if (index != selected || (sum == null && !jigsaw)) {
+                            "Empty".takeIf { !hidden && digit == 0 && board.notes[index] == 0 }
+                        } else {
+                            val holds = when {
+                                digit != 0 -> symbol(digit)
+                                board.notes[index] != 0 -> "Notes " + board.noteDigits(index).joinToString(" ", transform = ::symbol)
+                                else -> "Empty"
+                            }
+                            holds + if (sum != null) ", group total ${sum.total}" else ", piece ${rules.pieceOf(index) + 1}"
+                        }
 
                         Box(
                             contentAlignment = Alignment.Center,
@@ -172,26 +217,50 @@ fun SudokuGrid(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                     onLongClick = onLongPress?.let { { it(index) } },
-                                ) { onSelect(index) },
+                                ) { onSelect(index) }
+                                .then(if (spoken != null) Modifier.semantics(mergeDescendants = true) { contentDescription = spoken } else Modifier),
                         ) {
+                            if (total != null) {
+                                Text(
+                                    total.toString(),
+                                    color = read(p.given),
+                                    style = tight(totalSize).copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.align(Alignment.TopStart).padding(start = dashInset, top = dashInset - 1.dp)
+                                        .semantics { contentDescription = "total $total" },
+                                )
+                            }
                             when {
                                 hidden -> Unit
                                 digit != 0 -> Text(
-                                    text = digit.toString(),
-                                    fontSize = digitSize,
+                                    text = symbol(digit),
+                                    fontSize = if (sumsBoard) with(density) { (cellSize * Twist.SumsDigit).toSp() } else digitSize,
+                                    // On Sums the number sits down and to the right, clear of the total.
+                                    modifier = if (sumsBoard) Modifier.padding(start = cellSize * 0.1f, top = cellSize * 0.16f) else Modifier,
                                     // Printed digits in bold, yours a step lighter (and in blue).
                                     fontWeight = if (given) FontWeight.Bold else FontWeight.SemiBold,
                                     // A clash is underlined as well as red, so it shows without colour.
                                     textDecoration = if (isError) TextDecoration.Underline else null,
-                                    color = when {
-                                        revealed -> p.good
-                                        isError -> p.wrong
-                                        given -> p.given
-                                        ink != null -> ink
-                                        else -> p.entry
+                                    color = read(
+                                        when {
+                                            revealed -> p.good
+                                            isError -> p.wrong
+                                            given -> p.given
+                                            ink != null -> ink
+                                            else -> p.entry
+                                        },
+                                    ),
+                                )
+                                board.notes[index] != 0 -> Notes(
+                                    board.noteDigits(index), noteSize, read(p.note), ::symbol,
+                                    // On Sums they stay inside the dashed line, and below a total.
+                                    modifier = if (!sumsBoard) {
+                                        // Clear of the board's border in the outside squares.
+                                        Modifier.padding(2.dp)
+                                    } else {
+                                        val side = dashInset + 0.5.dp
+                                        Modifier.padding(start = side, end = side, bottom = side, top = if (total != null) cellSize * 0.37f else side)
                                     },
                                 )
-                                board.notes[index] != 0 -> Notes(board.noteDigits(index), noteSize)
                             }
                         }
                     }
@@ -203,12 +272,21 @@ fun SudokuGrid(
             val step = size.width / 9
             // The outside edge is the board's border.
             for (i in 1..8) {
-                val thick = i % 3 == 0
+                // Jigsaw has its pieces' borders in place of the box lines.
+                val thick = i % 3 == 0 && rules.pieceOf(0) < 0
                 val stroke = if (thick) 2.5.dp.toPx() else 1.dp.toPx()
                 val color = if (thick) p.lineThick else p.lineThin
                 val position = i * step
                 drawLine(color, Offset(position, 0f), Offset(position, size.height), stroke)
                 drawLine(color, Offset(0f, position), Offset(size.width, position), stroke)
+            }
+            if (jigsaw) pieceBorders(rules::pieceOf, p.lineThick, 2.5.dp.toPx())
+            if (sumsBoard) {
+                val inset = dashInset.toPx()
+                val figure = totalSize.toPx()
+                sumLines(rules.sums, sumDash(p), 1.dp.toPx(), inset, 3.dp.toPx()) { total ->
+                    Size(inset + figure * 0.6f * total.toString().length + 2.dp.toPx(), inset + figure * 0.8f)
+                }
             }
             // A finished unit's tick, in the corner of its last square.
             for (sweep in sweeps) {
@@ -237,7 +315,7 @@ internal class UnitSweep(val unit: IntArray) {
 }
 
 /**
- * The gold sweeps playing on [board]: one for each row, column or box ([com.pippop.game.SudokuShape.units])
+ * The gold sweeps playing on [board]: one for each row, column or box ([com.pippop.game.SudokuRules.units])
  * that has just been filled with no square in [errors], and only when [celebrate]. Units already
  * full when the board first shows, or when a new puzzle starts, don't sweep; with motion
  * reduced nothing does.
@@ -255,7 +333,7 @@ internal fun rememberUnitSweeps(board: BoardState, errors: Set<Int>, celebrate: 
         board.cells.indices.filter { before.getOrNull(it) != board.cells[it] }
     }
     val scope = rememberCoroutineScope()
-    val units = board.shape.units
+    val units = board.rules.units
     // A new puzzle (new givens) starts afresh: what is full then is where it began.
     val sweeps = remember(board.givens, celebrate) { mutableStateListOf<UnitSweep>() }
     val seen = remember(board.givens, celebrate) { arrayOf<Set<Int>?>(null) }
@@ -311,17 +389,24 @@ internal fun DrawScope.doneTick(center: Offset, radius: Float, color: Color, alp
     drawPath(tick, Color.White.copy(alpha = alpha), style = Stroke(radius * 0.3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
+/** A line no taller than its letters, so small text sits exactly where it is put. */
+private fun tight(size: TextUnit) = TextStyle(
+    fontFamily = BodyFont,
+    fontSize = size,
+    lineHeight = size,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+)
+
 /** Pencil marks laid out like a phone keypad inside one cell. */
 @Composable
-private fun Notes(digits: List<Int>, fontSize: TextUnit) {
-    val color = AppTheme.palette.note
-    Column(Modifier.fillMaxSize()) {
+private fun Notes(digits: List<Int>, fontSize: TextUnit, color: Color, symbol: (Int) -> String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize()) {
         for (row in 0 until 3) {
             Row(Modifier.weight(1f)) {
                 for (col in 0 until 3) {
                     val digit = row * 3 + col + 1
                     Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (digit in digits) Text(digit.toString(), fontSize = fontSize, color = color)
+                        if (digit in digits) Text(symbol(digit), color = color, style = tight(fontSize), modifier = Modifier.wrapContentSize(unbounded = true))
                     }
                 }
             }
