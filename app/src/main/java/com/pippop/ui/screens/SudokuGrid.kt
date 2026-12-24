@@ -252,12 +252,10 @@ fun SudokuGrid(
                                 )
                                 board.notes[index] != 0 -> Notes(
                                     board.noteDigits(index), noteSize, read(p.note), ::symbol,
-                                    // Classic is left as it was; a twist's letters need their whole height.
-                                    tightLines = twist,
                                     // On Sums they stay inside the dashed line, and below a total.
                                     modifier = if (!sumsBoard) {
                                         // Clear of the board's border in the outside squares.
-                                        if (twist) Modifier.padding(2.dp) else Modifier
+                                        Modifier.padding(2.dp)
                                     } else {
                                         val side = dashInset + 0.5.dp
                                         Modifier.padding(start = side, end = side, bottom = side, top = if (total != null) cellSize * 0.37f else side)
@@ -401,16 +399,14 @@ private fun tight(size: TextUnit) = TextStyle(
 
 /** Pencil marks laid out like a phone keypad inside one cell. */
 @Composable
-private fun Notes(digits: List<Int>, fontSize: TextUnit, color: Color, symbol: (Int) -> String, tightLines: Boolean, modifier: Modifier = Modifier) {
+private fun Notes(digits: List<Int>, fontSize: TextUnit, color: Color, symbol: (Int) -> String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         for (row in 0 until 3) {
             Row(Modifier.weight(1f)) {
                 for (col in 0 until 3) {
                     val digit = row * 3 + col + 1
                     Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (digit !in digits) return@Box
-                        if (tightLines) Text(symbol(digit), color = color, style = tight(fontSize), modifier = Modifier.wrapContentSize(unbounded = true))
-                        else Text(symbol(digit), fontSize = fontSize, color = color)
+                        if (digit in digits) Text(symbol(digit), color = color, style = tight(fontSize), modifier = Modifier.wrapContentSize(unbounded = true))
                     }
                 }
             }

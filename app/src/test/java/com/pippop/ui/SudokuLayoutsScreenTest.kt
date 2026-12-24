@@ -6,10 +6,13 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pippop.data.ApiException
@@ -30,6 +33,7 @@ import com.pippop.game.soloGame
 import com.pippop.game.ships.Ship
 import com.pippop.ui.screens.GameScreen
 import com.pippop.ui.screens.SoloScreen
+import com.pippop.ui.screens.SudokuGrid
 import com.pippop.ui.screens.togetherLine
 import com.pippop.ui.theme.PipPopTheme
 import kotlinx.coroutines.flow.Flow
@@ -188,6 +192,28 @@ class SudokuLayoutsScreenTest {
         val gaps = start.board.cells.indices.count { start.board.cells[it] == 0 }
         compose.setContent { PipPopTheme(darkTheme = false) { SoloScreen(SoloUiState(start), SoloViewModel(app), onHome = {}) } }
         compose.onAllNodes(hasContentDescription("Empty")).fetchSemanticsNodes().let { assertEquals(gaps, it.size) }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    fun pencilNotesAreNeverCutOff() {
+        var shape by mutableStateOf(SudokuShape.CLASSIC)
+        compose.setContent {
+            PipPopTheme(darkTheme = false) {
+                // An empty square with all nine notes, on a small phone.
+                val board = soloGame(shape).board
+                val empty = board.cells.indices.first { board.cells[it] == 0 }
+                SudokuGrid((1..9).fold(board) { b, d -> b.toggleNote(empty, d) }, emptySet(), null, hidden = false, solution = null, onSelect = {})
+            }
+        }
+        for (next in SudokuShape.entries.filter { !it.joined }) {
+            shape = next
+            compose.waitForIdle()
+            val cut = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
+                .flatMap { node -> mutableListOf<TextLayoutResult>().also { node.config[SemanticsActions.GetTextLayoutResult].action!!(it) } }
+                .count { it.didOverflowHeight }
+            assertEquals(next.key, 0, cut)
+        }
     }
 
     @Test

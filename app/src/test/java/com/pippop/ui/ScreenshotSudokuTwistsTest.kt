@@ -88,6 +88,18 @@ class ScreenshotSudokuTwistsTest : ScreenshotBase() {
     @Test fun wordLight() = both(SudokuShape.WORD, false)
     @Test fun wordDark() = both(SudokuShape.WORD, true)
 
+    // Classic, with all nine notes in some squares and a few in others.
+    @Composable
+    private fun classicNotes() = Column(Modifier.padding(12.dp)) {
+        var board = BoardState.fromPuzzle("530070000600195000098000060800060003400803001700020006060000280000419005000080079")
+        val empty = board.cells.indices.filter { board.cells[it] == 0 }
+        for ((k, i) in empty.withIndex()) for (d in if (k % 3 == 0) (1..9).toList() else listOf(1, 5, 7, 8, 9)) board = board.toggleNote(i, d)
+        SudokuGrid(board, emptySet(), 40, hidden = false, solution = null, onSelect = {})
+    }
+
+    @Test fun classicNotesLight() = shot("classic-notes", dark = false) { classicNotes() }
+    @Test fun classicNotesDark() = shot("classic-notes", dark = true) { classicNotes() }
+
     // A small phone; the board sizes its own text, so large text changes only the keys' labels.
     @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi", fontScale = 1.3f)
     fun sumsSmallPhone() = shot("twist-sums-360-large", dark = false) { play(SudokuShape.SUMS) }
