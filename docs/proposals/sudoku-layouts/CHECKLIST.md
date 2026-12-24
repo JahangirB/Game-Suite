@@ -39,8 +39,8 @@ Tick a line in the same commit as the work. A line that is not done carries a no
   - [x] Race and Together on every layout, online and nearby
 - [x] **Step 8. Words around it**
   - [x] How to play, screen reader, README
-- [ ] **Step 9. The last pass**
-  - [ ] All checks pass here and in CI
+- [x] **Step 9. The last pass**
+  - [x] All checks pass here and in CI
   - [x] Every new screen looked at in light and dark
-  - [ ] The owner has the report and screenshots, and has been asked about the release
-- [ ] **Released:** only after the owner approves it
+  - [x] The owner has the report and screenshots, and has been asked about the release
+- [x] **Released:** approved by the owner; merged into the live branch (39201a4), "Pip & Pop 1.2.000" published
